@@ -1,0 +1,148 @@
+[project]
+name = "openbadgefactory"
+version = "0.1.0.dev0"
+description = "Unofficial Python client for the Open Badge Factory REST API"
+readme = "README.md"
+license = "MIT"
+license-files = ["LICENSE"]
+authors = [
+    { name = "borsattoz", email = "borsattoz@scroc.co" }
+]
+keywords = ["open badges", "open badge factory", "obf", "digital credentials", "micro-credentials", "api client"]
+classifiers = [
+    "Development Status :: 2 - Pre-Alpha",
+    "Intended Audience :: Developers",
+    "Operating System :: OS Independent",
+    "Programming Language :: Python :: 3",
+    "Programming Language :: Python :: 3 :: Only",
+    "Programming Language :: Python :: 3.10",
+    "Programming Language :: Python :: 3.11",
+    "Programming Language :: Python :: 3.12",
+    "Programming Language :: Python :: 3.13",
+    "Programming Language :: Python :: 3.14",
+    "Topic :: Education",
+    "Topic :: Software Development :: Libraries :: Python Modules",
+    "Typing :: Typed",
+]
+requires-python = ">=3.10"
+dependencies = [
+    "anyio>=4.16.0",
+    "httpx>=0.28.1",
+    "pydantic>=2.14.4",
+    "typing-extensions>=4.16.0",
+]
+
+[dependency-groups]
+docs = [
+    "mkdocs-material>=9.7.7",
+    "mkdocstrings[python]>=1.0.6",
+]
+lint = [
+    "mypy>=2.4.1",
+    "ruff>=0.17.6",
+]
+test = [
+    "pytest>=9.2.0",
+    "pytest-asyncio>=1.5.0",
+    "pytest-cov>=7.1.0",
+    "respx>=0.23.1",
+]
+dev = [
+    { include-group = "test" },
+    { include-group = "lint" },
+    "pre-commit>=4.6.2",
+]
+codegen = [
+    "datamodel-code-generator>=0.92.0",
+    "pyyaml>=6.0.4",
+    "ruff>=0.17.6",
+]
+
+[project.urls]
+Homepage = "https://github.com/borsattoz/openbadgefactory-python"
+Issues = "https://github.com/borsattoz/openbadgefactory-python/issues"
+Changelog = "https://github.com/borsattoz/openbadgefactory-python/blob/main/CHANGELOG.md"
+
+[build-system]
+requires = ["uv_build>=0.13.5,<0.14.0"]
+build-backend = "uv_build"
+
+[tool.uv.build-backend]
+source-include = ["tests/**", "examples/**"]
+
+[tool.ruff]
+line-length = 100
+target-version = "py310"
+src = ["src"]
+
+[tool.ruff.lint]
+select = [
+    "E", "W", "F",  # pycodestyle, pyflakes
+    "I",            # isort
+    "B",            # bugbear
+    "UP",           # pyupgrade
+    "SIM",          # simplify
+    "RUF",          # ruff-specific
+    "S",            # bandit (security)
+    "A",            # shadowing builtins
+    "PT",           # pytest style
+    "TC",           # type-checking imports
+    "D",            # docstrings (public API only, see ignores)
+]
+ignore = [
+    "D100", "D101", "D102", "D103", "D104", "D105", "D107",  # don't force docstrings everywhere
+    "D203", "D213",   # conflicting docstring styles
+]
+exclude = ["src/openbadgefactory/_generated.py"]
+
+[tool.ruff.lint.per-file-ignores]
+"tests/**" = ["S101", "S105", "S106", "D"]
+
+[tool.mypy]
+strict = true
+python_version = "3.10"
+files = ["src", "tests", "examples"]
+plugins = ["pydantic.mypy"]
+
+[[tool.mypy.overrides]]
+module = "tests.*"
+disallow_untyped_defs = false
+
+[tool.pytest.ini_options]
+minversion = "9.0"
+testpaths = ["tests"]
+addopts = ["-ra", "--strict-markers", "--strict-config", "--import-mode=importlib"]
+asyncio_mode = "auto"
+asyncio_default_fixture_loop_scope = "function"
+markers = [
+    "integration: talks to the real API (needs OBF_CLIENT_ID / OBF_CLIENT_SECRET)",
+]
+filterwarnings = ["error"]
+
+[tool.coverage.run]
+source = ["openbadgefactory"]
+branch = true
+
+[tool.coverage.report]
+show_missing = true
+fail_under = 100
+exclude_also = ["if TYPE_CHECKING:", "@overload"]
+
+[tool.datamodel-codegen]
+input = "spec/openapi-public.yaml"
+input-file-type = "openapi"
+openapi-scopes = ["schemas", "paths"]
+output = "src/openbadgefactory/_generated.py"
+output-model-type = "pydantic_v2.BaseModel"
+base-class = "openbadgefactory._base_model.OBFModel"
+target-python-version = "3.10"
+use-standard-collections = true
+use-union-operator = true
+use-annotated = true
+field-constraints = true
+collapse-root-models = true
+use-type-alias = true
+use-field-description = true
+use-schema-description = true
+enum-field-as-literal = "all"
+disable-timestamp = true

@@ -1,0 +1,2405 @@
+openapi: 3.1.0
+info:
+  title: OBF public API V2
+  version: 202608
+
+tags:
+  - name: client
+    description: 'Client operations (your organisation)'
+  - name: badge
+    description: 'Badge operations'
+  - name: event
+    description: 'Issuing event operations and reports'
+  - name: earnablebadge
+    description: 'Earnable badge operations'
+
+
+paths:
+  /v2/client/{client_id}:
+    get:
+      tags:
+        - client
+      summary: 'Get own client data'
+      operationId: getClient
+      parameters:
+        - in: path
+          name: client_id
+          schema:
+            $ref: '#/components/schemas/id'
+          required: true
+      responses:
+        200:
+          description: 'Client data'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Client'
+
+  /v2/client/{client_id}/alias:
+    get:
+      tags:
+        - client
+      summary: 'Get list of client aliases (sub-organisations)'
+      operationId: listAliases
+      parameters:
+        - in: path
+          name: client_id
+          schema:
+            $ref: '#/components/schemas/id'
+          required: true
+      responses:
+        200:
+          description: 'Alias list'
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  result:
+                    type: array
+                    items:
+                      type: object
+                      properties:
+                        id:
+                          $ref: '#/components/schemas/id'
+                        name:
+                          type: string
+                        email:
+                          type: string
+                        reply_to:
+                          type: string
+                        url:
+                          type: string
+                        description:
+                          type: string
+                        ctime:
+                          $ref: '#/components/schemas/ctime'
+                        mtime:
+                          $ref: '#/components/schemas/mtime'
+
+
+  /v2/client/{client_id}/ping:
+    get:
+      tags:
+        - client
+      summary: 'API connection test'
+      operationId: ping
+      parameters:
+        - in: path
+          name: client_id
+          schema:
+            $ref: '#/components/schemas/id'
+          required: true
+      responses:
+        200:
+          description: 'Connection test result'
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  success:
+                    type: boolean
+
+
+  /v2/client/oauth2/token:
+    post:
+      tags:
+        - client
+      summary: 'Request new OAuth2 access token. Client id and secret parameters can be sent either in request body or basic authorization header. NOTE: access token should be reused until it expires.'
+      operationId: clientOauth2Token
+      parameters:
+        - in: header
+          name: Authorization
+          schema:
+            type: string
+          required: false
+      requestBody:
+        required: true
+        content:
+          application/x-www-form-urlencoded:
+            schema:
+              type: object
+              required:
+                - grant_type
+              properties:
+                grant_type:
+                  type: string
+                  pattern: '^client_credentials$'
+                  description: 'grant_type must be "client_credentials"'
+                client_id:
+                  type:
+                    - string
+                    - null
+                  pattern: '^\w{1,100}$'
+                  examples:
+                    - 'XYZ1234'
+                  description: 'Your organisation ID'
+                client_secret:
+                  type:
+                    - string
+                    - null
+                  pattern: '^\w{1,100}$'
+                  examples:
+                    - 'XYZ1234'
+                  description: 'Client secret generated in Admin tools > API'
+      responses:
+        200:
+          description: 'New access token'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/OAuth2AccessToken'
+
+
+  /v2/badge/{client_id}:
+    get:
+      tags:
+        - badge
+      summary: 'Get all badge classes, short format.'
+      operationId: listBadges
+      parameters:
+        - in: path
+          name: client_id
+          schema:
+            $ref: '#/components/schemas/id'
+          required: true
+
+        - in: query
+          name: draft
+          description: 'Filter by badge draft status flag.'
+          schema:
+            type: boolean
+            default: false
+          required: false
+
+        - in: query
+          name: limit
+          schema:
+            type: integer
+            minimum: 1
+            maximum: 1000
+            default: 1000
+          required: false
+
+        - in: query
+          name: offset
+          schema:
+            type: integer
+            minimum: 0
+            default: 0
+          required: false
+
+      responses:
+        200:
+          description: 'List of badge objects'
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  result:
+                    type: array
+                    items:
+                      $ref: '#/components/schemas/BadgeListElement'
+                  total:
+                    type: integer
+                    minimum: 0
+                    description: 'Total result count'
+
+    post:
+      tags:
+        - badge
+      summary: 'Create a new badge'
+      operationId: createBadge
+      parameters:
+        - in: path
+          name: client_id
+          schema:
+            $ref: '#/components/schemas/id'
+          required: true
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/BadgeInput'
+      responses:
+        200:
+          description: 'resource_id: created badge id'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/OperationResult'
+
+  /v2/badge/{client_id}/image:
+    get:
+      tags:
+        - badge
+      summary: 'Get all badge images. The resulting image data should be cached by the API client.'
+      operationId: listBadgeImages
+      parameters:
+        - in: path
+          name: client_id
+          schema:
+            $ref: '#/components/schemas/id'
+          required: true
+
+        - in: query
+          name: thumbnail
+          description: 'Send smaller 100x100 px thumbnail images (PNG file type only)'
+          schema:
+            type: boolean
+            default: true
+          required: false
+
+        - in: query
+          name: limit
+          schema:
+            type: integer
+            minimum: 1
+            maximum: 100
+            default: 100
+          required: false
+
+        - in: query
+          name: offset
+          schema:
+            type: integer
+            minimum: 0
+            default: 0
+          required: false
+
+      responses:
+        200:
+          description: 'Badge images (unbaked)'
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  result:
+                    type: array
+                    items:
+                      type: object
+                      properties:
+                        id:
+                          $ref: '#/components/schemas/id'
+                        image:
+                          type: string
+                        ctime:
+                          $ref: '#/components/schemas/ctime'
+                        mtime:
+                          $ref: '#/components/schemas/mtime'
+
+
+  /v2/badge/{client_id}/image/{badge_id}:
+    get:
+      tags:
+        - badge
+      summary: 'Get single badge image'
+      operationId: getBadgeImage
+      parameters:
+        - in: path
+          name: client_id
+          schema:
+            $ref: '#/components/schemas/id'
+          required: true
+        - in: path
+          name: badge_id
+          schema:
+            $ref: '#/components/schemas/id'
+          required: true
+      responses:
+        200:
+          description: 'Badge image (unbaked)'
+          content:
+            image/png:
+              schema:
+                type: string
+                format: byte
+            image/svg+xml:
+              schema:
+                type: string
+
+
+  /v2/badge/{client_id}/{badge_id}:
+    get:
+      tags:
+        - badge
+      summary: 'Get single badge class by id'
+      operationId: getBadge
+      parameters:
+        - in: path
+          name: client_id
+          schema:
+            $ref: '#/components/schemas/id'
+          required: true
+        - in: path
+          name: badge_id
+          schema:
+            $ref: '#/components/schemas/id'
+          required: true
+      responses:
+        200:
+          description: 'Single badge object'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Badge'
+
+    put:
+      tags:
+        - badge
+      summary: 'Update badge content'
+      operationId: updateBadge
+      parameters:
+        - in: path
+          name: client_id
+          schema:
+            $ref: '#/components/schemas/id'
+          required: true
+        - in: path
+          name: badge_id
+          schema:
+            $ref: '#/components/schemas/id'
+          required: true
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/BadgeInput'
+      responses:
+        200:
+          description: 'Operation result'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/OperationResult'
+
+    delete:
+      tags:
+        - badge
+      summary: 'Delete badge'
+      operationId: deleteBadge
+      parameters:
+        - in: path
+          name: client_id
+          schema:
+            $ref: '#/components/schemas/id'
+          required: true
+        - in: path
+          name: badge_id
+          schema:
+            $ref: '#/components/schemas/id'
+          required: true
+      responses:
+        200:
+          description: 'Operation result'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/OperationResult'
+
+  /v2/event/{client_id}/{badge_id}/issue:
+    post:
+      tags:
+        - event
+      summary: 'Issue badge'
+      operationId: issueBadge
+      parameters:
+        - in: path
+          name: client_id
+          schema:
+            $ref: '#/components/schemas/id'
+          required: true
+        - in: path
+          name: badge_id
+          schema:
+            $ref: '#/components/schemas/id'
+          required: true
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required:
+                - recipient
+                - api_consumer_id
+              properties:
+                event_name:
+                  description: 'Issuing event name'
+                  type:
+                    - string
+                    - null
+                recipient:
+                  type: array
+                  minItems: 1
+                  maxItems: 10000
+                  items:
+                    type: object
+                    required:
+                      - email
+                      - name
+                    properties:
+                      email:
+                        $ref: '#/components/schemas/email'
+                      name:
+                        description: "Recipient's name"
+                        type:
+                          - string
+                          - null
+                        examples:
+                          - 'Firstname Lastname'
+                      show_name:
+                        description: "Should the recipient's name be visible in the issued badge. NOTE: User's consent is required."
+                        type: boolean
+                        default: false
+                      evidence:
+                        type: array
+                        items:
+                          $ref: '#/components/schemas/EvidenceInput'
+                issued_on:
+                  type:
+                    - integer
+                    - null
+                  format: int64
+                  minimum: 0
+                  description: 'Issuing time (Unix epoch timestamp)'
+                  examples:
+                    - 1234567890
+                expires_on:
+                  type:
+                    - integer
+                    - null
+                  format: int64
+                  minimum: 0
+                  description: 'Expiration time (Unix epoch timestamp)'
+                  examples:
+                    - 1234567890
+                api_consumer_id:
+                  type:
+                    - string
+                    - null
+                  description: 'API client identifier'
+                  examples:
+                    - 'my-example-app'
+                client_alias_id:
+                  type:
+                    - string
+                    - null
+                  description: 'Issuer alias id (sub-organisation)'
+                  examples:
+                    - 'XYZ1234'
+                log_entry:
+                  type:
+                    - object
+                    - null
+                  additionalProperties: true
+                  description: 'Free-form issuing event log data'
+                criteria_add:
+                  type:
+                    - string
+                    - null
+                  description: 'Criteria addendum'
+                send_email:
+                  type: boolean
+                  description: 'Should this issuing event send notification emails to recipients.'
+                  default: true
+                show_report:
+                  type: boolean
+                  description: 'Should this issuing event be visible in reports.'
+                  default: true
+                email_message:
+                  $ref: '#/components/schemas/IssuingEmailMessage'
+
+      responses:
+        200:
+          description: 'resource_id: created issuing event id'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/OperationResult'
+
+
+  /v2/event/{client_id}:
+    get:
+      tags:
+        - event
+      summary: 'Search badge issuing events'
+      operationId: listEvents
+      parameters:
+        - in: path
+          name: client_id
+          schema:
+            $ref: '#/components/schemas/id'
+          required: true
+
+        - in: query
+          name: event_name
+          schema:
+            type: string
+          required: false
+
+        - in: query
+          name: email
+          schema:
+            $ref: '#/components/schemas/email'
+          required: false
+
+        - in: query
+          name: api_consumer_id
+          schema:
+            type: string
+          required: false
+
+        - in: query
+          name: badge_id
+          schema:
+            $ref: '#/components/schemas/id'
+          required: false
+
+        - in: query
+          name: client_alias_id
+          schema:
+            $ref: '#/components/schemas/id'
+          required: false
+
+        - in: query
+          name: log_entry
+          schema:
+            type: string
+            pattern: '[a-zA-Z0-9,:_-]{3,100}'
+            examples:
+              - 'course_id:123,other_attribute:abc'
+          required: false
+
+        - in: query
+          name: begin
+          schema:
+            type: integer
+            format: int64
+            minimum: 0
+            default: 0
+          required: false
+
+        - in: query
+          name: end
+          schema:
+            type: integer
+            format: int64
+            minimum: 0
+            default: 0
+          required: false
+
+        - in: query
+          name: order_by
+          schema:
+            type: string
+            enum:
+              - asc
+              - desc
+            default: 'asc'
+          required: false
+
+        - in: query
+          name: limit
+          schema:
+            type: integer
+            minimum: 1
+            maximum: 1000
+            default: 1000
+          required: false
+
+        - in: query
+          name: offset
+          schema:
+            type: integer
+            minimum: 0
+            default: 0
+          required: false
+
+      responses:
+        200:
+          description: 'Event data list'
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  result:
+                    type: array
+                    items:
+                      $ref: '#/components/schemas/EventListElement'
+                  total:
+                    type: integer
+                    minimum: 0
+                    description: 'Total result count'
+
+  /v2/event/{client_id}/recipient:
+    get:
+      tags:
+        - event
+      summary: 'Search badge recipients'
+      operationId: listEventRecipients
+      parameters:
+        - in: path
+          name: client_id
+          schema:
+            $ref: '#/components/schemas/id'
+          required: true
+
+        - in: query
+          name: event_id
+          schema:
+            $ref: '#/components/schemas/id'
+          required: false
+
+        - in: query
+          name: event_name
+          schema:
+            type: string
+          required: false
+
+        - in: query
+          name: email
+          schema:
+            $ref: '#/components/schemas/email'
+          required: false
+
+        - in: query
+          name: api_consumer_id
+          schema:
+            type: string
+          required: false
+
+        - in: query
+          name: badge_id
+          schema:
+            $ref: '#/components/schemas/id'
+          required: false
+
+        - in: query
+          name: client_alias_id
+          schema:
+            $ref: '#/components/schemas/id'
+          required: false
+
+        - in: query
+          name: log_entry
+          schema:
+            type: string
+            pattern: '[a-zA-Z0-9,:_-]{3,100}'
+            examples:
+              - 'course_id:123,other_attribute:abc'
+          required: false
+
+        - in: query
+          name: begin
+          schema:
+            type: integer
+            format: int64
+            minimum: 0
+            default: 0
+          required: false
+
+        - in: query
+          name: end
+          schema:
+            type: integer
+            format: int64
+            minimum: 0
+            default: 0
+          required: false
+
+        - in: query
+          name: order_by
+          schema:
+            type: string
+            enum:
+              - asc
+              - desc
+            default: 'asc'
+          required: false
+
+        - in: query
+          name: limit
+          schema:
+            type: integer
+            minimum: 1
+            maximum: 1000
+            default: 1000
+          required: false
+
+        - in: query
+          name: offset
+          schema:
+            type: integer
+            minimum: 0
+            default: 0
+          required: false
+
+      responses:
+        200:
+          description: 'Badge recipient list'
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  result:
+                    type: array
+                    items:
+                      $ref: '#/components/schemas/EventRecipient'
+                  total:
+                    type: integer
+                    minimum: 0
+                    description: 'Total result count'
+
+  /v2/event/{client_id}/{event_id}:
+    get:
+      tags:
+        - event
+      summary: 'Get single issuing event'
+      operationId: getEvent
+      parameters:
+        - in: path
+          name: client_id
+          schema:
+            $ref: '#/components/schemas/id'
+          required: true
+        - in: path
+          name: event_id
+          schema:
+            $ref: '#/components/schemas/id'
+          required: true
+      responses:
+        200:
+          description: 'Event data'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Event'
+
+
+  /v2/event/{client_id}/{event_id}/revoke:
+    put:
+      tags:
+        - event
+      summary: 'Revoke one issued badge by event id for emails in recipient list.'
+      operationId: revokeBadge
+      parameters:
+        - in: path
+          name: client_id
+          schema:
+            $ref: '#/components/schemas/id'
+          required: true
+        - in: path
+          name: event_id
+          schema:
+            $ref: '#/components/schemas/id'
+          required: true
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required:
+                - recipient
+              properties:
+                recipient:
+                  type: array
+                  minItems: 1
+                  items:
+                    $ref: '#/components/schemas/email'
+      responses:
+        200:
+          description: 'Revocation result'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/OperationResult'
+
+
+  /v2/event/{client_id}/{event_id}/evidence:
+    get:
+      tags:
+        - event
+      summary: 'Get evidence for single issuing event'
+      operationId: getEvidence
+      parameters:
+        - in: path
+          name: client_id
+          schema:
+            $ref: '#/components/schemas/id'
+          required: true
+        - in: path
+          name: event_id
+          schema:
+            $ref: '#/components/schemas/id'
+          required: true
+      responses:
+        200:
+          description: 'Evidence data'
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  result:
+                    type: array
+                    items:
+                      type: object
+                      properties:
+                        assertion_id:
+                          $ref: '#/components/schemas/id'
+                        email:
+                          $ref: '#/components/schemas/email'
+                        evidence:
+                          type: array
+                          items:
+                            $ref: '#/components/schemas/Evidence'
+
+  /v2/event/{client_id}/{event_id}/evidence/{assertion_id}:
+    get:
+      tags:
+        - event
+      summary: 'Get evidence for single issued badge assertion'
+      operationId: getAssertionEvidence
+      parameters:
+        - in: path
+          name: client_id
+          schema:
+            $ref: '#/components/schemas/id'
+          required: true
+        - in: path
+          name: event_id
+          schema:
+            $ref: '#/components/schemas/id'
+          required: true
+        - in: path
+          name: assertion_id
+          schema:
+            $ref: '#/components/schemas/id'
+          required: true
+      responses:
+        200:
+          description: 'Evidence data'
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  result:
+                    type: array
+                    items:
+                      $ref: '#/components/schemas/Evidence'
+
+    put:
+      tags:
+        - event
+      summary: 'Add evidence for single issued badge assertion. New evidence will be added to the existing list.'
+      operationId: putAssertionEvidence
+      parameters:
+        - in: path
+          name: client_id
+          schema:
+            $ref: '#/components/schemas/id'
+          required: true
+        - in: path
+          name: event_id
+          schema:
+            $ref: '#/components/schemas/id'
+          required: true
+        - in: path
+          name: assertion_id
+          schema:
+            $ref: '#/components/schemas/id'
+          required: true
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required:
+                - evidence
+              properties:
+                evidence:
+                  type: array
+                  minItems: 1
+                  items:
+                    $ref: '#/components/schemas/Evidence'
+      responses:
+        200:
+          description: 'Operation result'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/OperationResult'
+
+    delete:
+      tags:
+        - event
+      summary: 'Delete evidence for a single issued badge assertion.'
+      operationId: deleteAssertionEvidence
+      parameters:
+        - in: path
+          name: client_id
+          schema:
+            $ref: '#/components/schemas/id'
+          required: true
+        - in: path
+          name: event_id
+          schema:
+            $ref: '#/components/schemas/id'
+          required: true
+        - in: path
+          name: assertion_id
+          schema:
+            $ref: '#/components/schemas/id'
+          required: true
+
+        - in: query
+          name: id
+          description: 'Evidence id to delete.'
+          schema:
+            $ref: '#/components/schemas/url'
+          required: true
+
+      responses:
+        200:
+          description: 'Operation result'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/OperationResult'
+
+
+  /v2/earnablebadge/{client_id}:
+    get:
+      tags:
+        - earnablebadge
+      summary: 'List available earnable badges (badges with an application form).'
+      operationId: listEarnableBadges
+      parameters:
+        - in: path
+          name: client_id
+          schema:
+            $ref: '#/components/schemas/id'
+          required: true
+
+        - in: query
+          name: badge_id
+          description: 'Filter by badge id.'
+          schema:
+            type: string
+          required: false
+        - in: query
+          name: visible
+          description: 'Filter by visibility status'
+          schema:
+            type: boolean
+            default: true
+          required: false
+        - in: query
+          name: draft
+          description: 'Filter by draft status.'
+          schema:
+            type: boolean
+            default: false
+          required: false
+
+        - in: query
+          name: limit
+          schema:
+            type: integer
+            minimum: 1
+            maximum: 1000
+            default: 1000
+          required: false
+
+        - in: query
+          name: offset
+          schema:
+            type: integer
+            minimum: 0
+            default: 0
+          required: false
+
+      responses:
+        200:
+          description: 'A list of earnable badges'
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  result:
+                    type: array
+                    items:
+                      $ref: '#/components/schemas/EarnableBadgeListElement'
+
+
+  /v2/earnablebadge/{client_id}/{earnable_id}:
+    get:
+      tags:
+        - earnablebadge
+      summary: 'Get earnable badge by id.'
+      operationId: getEarnableBadge
+      parameters:
+        - in: path
+          name: client_id
+          schema:
+            $ref: '#/components/schemas/id'
+          required: true
+        - in: path
+          name: earnable_id
+          schema:
+            $ref: '#/components/schemas/id'
+          required: true
+      responses:
+        200:
+          description: 'Earnable badge object'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/EarnableBadge'
+
+
+  /v2/earnablebadge/{client_id}/application:
+    get:
+      tags:
+        - earnablebadge
+      summary: 'Search earnable badge applications.'
+      operationId: listApplications
+      parameters:
+        - in: path
+          name: client_id
+          schema:
+            $ref: '#/components/schemas/id'
+          required: true
+
+        - in: query
+          name: earnable_id
+          description: 'Filter by earnable badge id.'
+          schema:
+            type: string
+          required: false
+        - in: query
+          name: email
+          description: 'Filter by applicant email.'
+          schema:
+            type: string
+          required: false
+        - in: query
+          name: category
+          description: 'Filter by earnable badge category.'
+          schema:
+            type: string
+          required: false
+        - in: query
+          name: indexed
+          description: 'Indexed field filters. JSON string'
+          schema:
+            type: string
+            pattern: '^\{[^\}]{1,1000}\}$'
+            examples:
+              - '{"key1":"value1", "key2":"value2"}'
+          required: false
+        - in: query
+          name: indexed_query
+          description: 'Filter by indexed field value in any application, ignoring field names'
+          schema:
+            type: string
+          required: false
+        - in: query
+          name: status
+          description: 'Filter by application status.'
+          schema:
+            type: string
+            enum:
+              - pending
+              - approved
+              - rejected
+              - revised
+          required: false
+        - in: query
+          name: order_by
+          schema:
+            type: string
+            enum:
+              - newest
+              - oldest
+              - applicant
+            default: 'newest'
+          required: false
+        - in: query
+          name: limit
+          schema:
+            type: integer
+            minimum: 1
+            maximum: 1000
+            default: 1000
+          required: false
+        - in: query
+          name: offset
+          schema:
+            type: integer
+            minimum: 0
+            default: 0
+          required: false
+
+      responses:
+        200:
+          description: 'Application search result'
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  result:
+                    type: array
+                    items:
+                      $ref: '#/components/schemas/EarnableApplicationListElement'
+                  count:
+                    type: object
+                    properties:
+                      pending:
+                        type: integer
+                        format: int64
+                        minimum: 0
+                        default: 0
+                      approved:
+                        type: integer
+                        format: int64
+                        minimum: 0
+                        default: 0
+                      rejected:
+                        type: integer
+                        format: int64
+                        minimum: 0
+                        default: 0
+                      revised:
+                        type: integer
+                        format: int64
+                        minimum: 0
+                        default: 0
+
+
+  /v2/earnablebadge/{client_id}/{earnable_id}/{application_id}:
+    get:
+      tags:
+        - earnablebadge
+      summary: 'Get earnable badge application by id.'
+      operationId: getEarnableApplication
+      parameters:
+        - in: path
+          name: client_id
+          schema:
+            $ref: '#/components/schemas/id'
+          required: true
+        - in: path
+          name: earnable_id
+          schema:
+            $ref: '#/components/schemas/id'
+          required: true
+        - in: path
+          name: application_id
+          schema:
+            $ref: '#/components/schemas/id'
+          required: true
+      responses:
+        200:
+          description: 'Single earnable badge application'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/EarnableApplication'
+
+    delete:
+      tags:
+        - earnablebadge
+      summary: 'Delete pending or rejected earnable badge application by id.'
+      operationId: deleteEarnableApplication
+      parameters:
+        - in: path
+          name: client_id
+          schema:
+            $ref: '#/components/schemas/id'
+          required: true
+        - in: path
+          name: earnable_id
+          schema:
+            $ref: '#/components/schemas/id'
+          required: true
+        - in: path
+          name: application_id
+          schema:
+            $ref: '#/components/schemas/id'
+          required: true
+      responses:
+        200:
+          description: 'Operation result'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/OperationResult'
+
+  /v2/earnablebadge/{client_id}/{earnable_id}/{application_id}/approve:
+    put:
+      tags:
+        - earnablebadge
+      summary: 'Approve earnable badge application by id.'
+      operationId: approveEarnableApplication
+      parameters:
+        - in: path
+          name: client_id
+          schema:
+            $ref: '#/components/schemas/id'
+          required: true
+        - in: path
+          name: earnable_id
+          schema:
+            $ref: '#/components/schemas/id'
+          required: true
+        - in: path
+          name: application_id
+          schema:
+            $ref: '#/components/schemas/id'
+          required: true
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                reviewer:
+                  type:
+                    - string
+                    - null
+                  description: "Application reviewer's email or other identifier"
+                issued_on:
+                  type:
+                    - integer
+                    - null
+                  format: int64
+                  minimum: 0
+                  description: 'Issuing time (Unix epoch timestamp)'
+                  examples:
+                    - 1234567890
+                expires_on:
+                  type:
+                    - integer
+                    - null
+                  format: int64
+                  minimum: 0
+                  description: 'Expiration time (Unix epoch timestamp)'
+                  examples:
+                    - 1234567890
+                api_consumer_id:
+                  type:
+                    - string
+                    - null
+                  description: 'API client identifier'
+                log_entry:
+                  type:
+                    - object
+                    - null
+                  additionalProperties: true
+                  description: 'Free-form issuing event log data'
+                badge_override:
+                  type:
+                    - object
+                    - null
+                  additionalProperties: true
+                  description: 'Badge attributes to override in this issuing event'
+                criteria_add:
+                  type:
+                    - string
+                    - null
+                  description: 'Criteria addendum'
+                send_email:
+                  type: boolean
+                  description: 'Should this issuing event send notification email to the applicant.'
+                  default: true
+                email_message:
+                  $ref: '#/components/schemas/IssuingEmailMessage'
+      responses:
+        200:
+          description: 'resource_id: issued badge event id'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/OperationResult'
+
+
+  /v2/earnablebadge/{client_id}/{earnable_id}/{application_id}/reject:
+    put:
+      tags:
+        - earnablebadge
+      summary: 'Reject earnable badge application by id.'
+      operationId: rejectEarnableApplication
+      parameters:
+        - in: path
+          name: client_id
+          schema:
+            $ref: '#/components/schemas/id'
+          required: true
+        - in: path
+          name: earnable_id
+          schema:
+            $ref: '#/components/schemas/id'
+          required: true
+        - in: path
+          name: application_id
+          schema:
+            $ref: '#/components/schemas/id'
+          required: true
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                reviewer:
+                  type:
+                    - string
+                    - null
+                  description: "Application reviewer's email or other identifier"
+                reject_reply:
+                  type: boolean
+                  description: 'Send rejection message to the applicant'
+                  default: false
+                email_subject:
+                  type:
+                    - string
+                    - null
+                  description: 'Rejection email subject'
+                email_body:
+                  type:
+                    - string
+                    - null
+                  description: 'Rejection email body'
+      responses:
+        200:
+          description: 'Operation result'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/OperationResult'
+
+  /v2/earnablebadge/{client_id}/{earnable_id}/{application_id}/revise:
+    put:
+      tags:
+        - earnablebadge
+      summary: 'Send earnable badge application back to applicant for revision.'
+      operationId: reviseEarnableApplication
+      parameters:
+        - in: path
+          name: client_id
+          schema:
+            $ref: '#/components/schemas/id'
+          required: true
+        - in: path
+          name: earnable_id
+          schema:
+            $ref: '#/components/schemas/id'
+          required: true
+        - in: path
+          name: application_id
+          schema:
+            $ref: '#/components/schemas/id'
+          required: true
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                reviewer:
+                  type:
+                    - string
+                    - null
+                  description: "Application reviewer's email or other identifier"
+                email_subject:
+                  type:
+                    - string
+                    - null
+                  description: 'Revision email subject'
+                email_body:
+                  type:
+                    - string
+                    - null
+                  description: 'Revision email body'
+      responses:
+        200:
+          description: 'resource_id: createde revision id'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/OperationResult'
+
+
+  /v2/earnablebadge/{client_id}/{earnable_id}/{application_id}/revision/{revision_id}:
+    get:
+      tags:
+        - earnablebadge
+      summary: 'Get a revision for an earnable badge application by id.'
+      operationId: getEarnableApplicationRevision
+      parameters:
+        - in: path
+          name: client_id
+          schema:
+            $ref: '#/components/schemas/id'
+          required: true
+        - in: path
+          name: earnable_id
+          schema:
+            $ref: '#/components/schemas/id'
+          required: true
+        - in: path
+          name: application_id
+          schema:
+            $ref: '#/components/schemas/id'
+          required: true
+        - in: path
+          name: revision_id
+          schema:
+            $ref: '#/components/schemas/id'
+          required: true
+      responses:
+        200:
+          description: 'A previous version of this application'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/EarnableApplicationRevision'
+
+
+components:
+
+  schemas:
+    id:
+      type: string
+      pattern: '^\w{1,100}$'
+      examples:
+        - 'XYZ1234'
+    url:
+      type: string
+      pattern: '^https?://.+'
+      examples:
+        - 'http://example.com'
+    email:
+      type: string
+      pattern: '^[^@<]{1,64}@[^@>]{1,255}$'
+      examples:
+        - 'firstname.lastname@example.com'
+    ctime:
+      type: integer
+      format: int64
+      minimum: 0
+      description: 'Creation time (Unix epoch timestamp)'
+      examples:
+        - 1234567890
+    mtime:
+      type: integer
+      format: int64
+      minimum: 0
+      description: 'Modification time (Unix epoch timestamp)'
+      examples:
+        - 1234567890
+
+    OAuth2AccessToken:
+      type: object
+      properties:
+        access_token:
+          type: string
+        token_type:
+          type: string
+          examples:
+            - 'bearer'
+        expires_in:
+          type: integer
+          description: 'Validity time, in seconds'
+          examples:
+            - 18000
+
+    OperationResult:
+      description: 'Generic operation result response.'
+      type: object
+      properties:
+        success:
+          type: boolean
+          default: true
+        message:
+          type: string
+          default: ''
+        resource_type:
+          type:
+            - string
+            - null
+        resource_id:
+          type:
+            - string
+            - null
+          examples:
+            - 'XYZ1234'
+        count:
+          type: integer
+          format: int64
+          minimum: 0
+          description: 'Number of affected resources'
+          examples:
+            - 1
+
+    ErrorResult:
+      description: 'Generic failed operation result response.'
+      type: object
+      properties:
+        timestamp:
+          type: string
+        status:
+          type: integer
+        error:
+          type: string
+        message:
+          type: string
+        path:
+          type: string
+
+    BadgeListElement:
+      type: object
+      properties:
+        id:
+          $ref: '#/components/schemas/id'
+        name:
+          description: 'Badge name'
+          type: string
+        description:
+          description: 'Badge description'
+          type: string
+        image:
+          type: string
+          description: 'Unbaked badge image url, accessible without API authentication. NOTE: the url will change if badge image is updated.'
+          pattern: '^https?://.+'
+          examples:
+            - 'http://example.com'
+        primary_language:
+          type: string
+          pattern: '^[a-zA-Z]{0,2}$'
+          description: 'Primary language code'
+          examples:
+            - 'en'
+        language:
+          description: 'List of badge language codes'
+          type: array
+          items:
+            type: string
+            pattern: '^[a-zA-Z]{0,2}$'
+            examples:
+              - 'fr'
+        category:
+          description: 'list of categories of this badge'
+          type: array
+          items:
+            type: string
+        tag:
+          description: 'list of tags of this badge'
+          type: array
+          items:
+            type: string
+        client_alias_id:
+          description: 'list of issuer client alias ids available in this badge'
+          type: array
+          items:
+            $ref: '#/components/schemas/id'
+        creator_id:
+          type:
+            - string
+            - null
+          description: 'Original creator id of a shared badge. Will be null for own badges. Shared badges can be issued but not modified.'
+          examples:
+            - 'XYZ1234'
+        draft:
+          type: boolean
+          default: false
+        ctime:
+          $ref: '#/components/schemas/ctime'
+        mtime:
+          $ref: '#/components/schemas/mtime'
+
+    Badge:
+      type: object
+      properties:
+        id:
+          $ref: '#/components/schemas/id'
+        category:
+          type: array
+          items:
+            type: string
+        image:
+          type: string
+          description: 'Badge image (Base64 data URL)'
+        primary_language:
+          type: string
+          pattern: '^[a-zA-Z]{0,2}$'
+          description: 'Default language code'
+          examples:
+            - 'en'
+        content:
+          description: 'List of badge content in different languages'
+          type: array
+          items:
+            $ref: '#/components/schemas/BadgeContent'
+          minItems: 1
+        creator:
+          type:
+            - object
+            - null
+          description: 'Original creator of a shared badge. Will be null for own badges.'
+          properties:
+            id:
+              $ref: '#/components/schemas/id'
+            name:
+              type: string
+            email:
+              type: string
+            url:
+              type: string
+            description:
+              type: string
+            image:
+              type: string
+        intent:
+          type:
+            - string
+            - null
+          description: 'Instructions for badge usage. Will not be included in the issued badge.'
+        client_alias_id:
+          description: 'list of issuer client alias ids available in this badge'
+          type: array
+          items:
+            $ref: '#/components/schemas/id'
+        email_message:
+          $ref: '#/components/schemas/IssuingEmailMessage'
+        expires:
+          type:
+            - integer
+            - null
+          minimum: 0
+          description: 'Optional default expiration period, in months'
+        draft:
+          type: boolean
+          default: true
+        ctime:
+          $ref: '#/components/schemas/ctime'
+        mtime:
+          $ref: '#/components/schemas/mtime'
+
+    BadgeInput:
+      type: object
+      required:
+        - primary_language
+        - content
+        - image
+      properties:
+        category:
+          type: array
+          items:
+            type: string
+        image:
+          type: string
+          pattern: '^data:image/png;base64,[a-zA-Z0-9\+/=]+$'
+          description: 'PNG badge image (Base64 data URL)'
+        primary_language:
+          type: string
+          pattern: '^[a-zA-Z]{0,2}$'
+          description: 'Primary language code'
+          examples:
+            - 'en'
+        content:
+          description: 'List of badge content in different languages'
+          type: array
+          items:
+            $ref: '#/components/schemas/BadgeContent'
+          minItems: 1
+        client_alias_id:
+          description: 'List of client alias ids that are available when the badge is issued.'
+          type: array
+          items:
+            $ref: '#/components/schemas/id'
+        intent:
+          type:
+            - string
+            - null
+          description: 'Instructions for badge usage. Will not be included in the issued badge.'
+        email_message:
+          $ref: '#/components/schemas/IssuingEmailMessage'
+        expires:
+          type:
+            - integer
+            - null
+          minimum: 0
+          description: 'Optional default expiration period, in months'
+          default: 0
+        draft:
+          type: boolean
+          default: true
+
+    BadgeContent:
+      type: object
+      required:
+        - language
+        - name
+        - description
+        - criteria
+      properties:
+        language:
+          type: string
+          pattern: '^[a-zA-Z]{0,2}$'
+          examples:
+            - 'en'
+        name:
+          type: string
+          maxLength: 255
+        description:
+          type: string
+        criteria:
+          type: string
+          description: 'Badge criteria content (markdown)'
+        tag:
+          type: array
+          items:
+            type: string
+            maxLength: 255
+        alignment:
+          type: array
+          items:
+            $ref: '#/components/schemas/Alignment'
+        achievement_type:
+          type: string
+          maxLength: 255
+        credits_available:
+          type: number
+          format: float
+          minimum: 0
+          maximum: 999.99
+        field_of_study:
+          type: string
+          maxLength: 255
+        human_code:
+          type: string
+          maxLength: 255
+        specialization:
+          type: string
+          maxLength: 255
+
+    Alignment:
+      type: object
+      required:
+        - targetName
+        - targetUrl
+        - targetDescription
+      properties:
+        targetName:
+          type: string
+        targetUrl:
+          $ref: '#/components/schemas/url'
+        targetDescription:
+          type: string
+
+
+    Client:
+      type: object
+      properties:
+        id:
+          $ref: '#/components/schemas/id'
+        name:
+          type: string
+          description: 'Client name, visible in issued badges'
+        email:
+          type: string
+          description: 'Client email, visible in issued badges'
+        url:
+          type: string
+          description: 'Client url, visible in issued badges'
+        description:
+          type: string
+          description: 'Client description, optionally visible in issued badges'
+        image:
+          type: string
+          description: 'Client logo image, optionally visible in issued badges'
+        tier:
+          type: string
+          description: 'Subscription level'
+          enum:
+            - free
+            - basic
+            - premium
+            - pro
+          default: 'pro'
+        paid_until:
+          type: integer
+          format: int64
+          description: 'Client subscription end time (Unix epoch timestamp)'
+          examples:
+            - 1234567890
+        aliases:
+          type: integer
+          description: 'Maximum number of available sub-organisations (client aliases)'
+        issuing_limit:
+          type: integer
+          description: 'Remaining badge issuing quota'
+        country:
+          type: string
+          description: 'Client country code'
+        type:
+          type: string
+          description: 'Client organisation type'
+        reply_to:
+          type: string
+          description: 'Client reply-to email address'
+        billing_email:
+          type: string
+          description: 'Client billing contact email address'
+        vat_id:
+          type: string
+          description: 'Client VAT number'
+        searchable:
+          type: boolean
+        verified:
+          type: boolean
+        ctime:
+          $ref: '#/components/schemas/ctime'
+        mtime:
+          $ref: '#/components/schemas/mtime'
+
+    Evidence:
+      type: object
+      properties:
+        id:
+          description: 'The URL of a file or a webpage presenting evidence of achievement.'
+          type: string
+          pattern: '^https?://.+'
+          examples:
+            - 'https://example.com/evidence-1'
+        name:
+          description: 'A descriptive title of the evidence.'
+          type: string
+        description:
+          description: 'A longer description of the evidence.'
+          type: string
+        narrative:
+          description: 'A narrative that describes the evidence and process of achievement that led to an assertion. (Markdown)'
+          type: string
+        genre:
+          description: 'A string that describes the type of evidence. For example, Poetry, Prose, Film.'
+          type: string
+        audience:
+          description: 'A description of the intended audience for a piece of evidence.'
+          type: string
+        ctime:
+          $ref: '#/components/schemas/ctime'
+
+    EvidenceInput:
+      type: object
+      properties:
+        id:
+          description: 'The URL of a file or a webpage presenting evidence of achievement.'
+          type: string
+          pattern: '^https?://.+'
+          examples:
+            - 'https://example.com/evidence-1'
+        name:
+          description: 'A descriptive title of the evidence.'
+          type: string
+        description:
+          description: 'A longer description of the evidence.'
+          type: string
+        narrative:
+          description: 'A narrative that describes the evidence and process of achievement that led to an assertion. (Markdown)'
+          type: string
+        genre:
+          description: 'A string that describes the type of evidence. For example, Poetry, Prose, Film.'
+          type: string
+        audience:
+          description: 'A description of the intended audience for a piece of evidence.'
+          type: string
+
+    Event:
+      type: object
+      properties:
+        id:
+          $ref: '#/components/schemas/id'
+        name:
+          type: string
+        client_alias_id:
+          type:
+            - string
+            - null
+          pattern: '^\w{1,100}$'
+          examples:
+            - 'XYZ1234'
+        badge:
+          description: 'Badge content at the time of issuing'
+          type: object
+          properties:
+            id:
+              $ref: '#/components/schemas/id'
+            image:
+              type: string
+              description: 'Badge image (Base64 data URL)'
+            primary_language:
+              type: string
+              pattern: '^[a-zA-Z]{0,2}$'
+              description: 'Default language code'
+              examples:
+                - 'en'
+            content:
+              description: 'List of badge content in different languages'
+              type: array
+              items:
+                $ref: '#/components/schemas/BadgeContent'
+              minItems: 1
+            creator:
+              type:
+                - object
+                - null
+              description: 'Original creator of a shared badge. Will be null for own badges.'
+              properties:
+                id:
+                  $ref: '#/components/schemas/id'
+                name:
+                  type: string
+                email:
+                  type: string
+                url:
+                  type: string
+                description:
+                  type: string
+                image:
+                  type: string
+        expires_on:
+          type:
+            - integer
+            - null
+          format: int64
+          minimum: 0
+          examples:
+            - 1234567890
+          description: 'Expiration time (Unix epoch timestamp)'
+        issued_on:
+          type: integer
+          format: int64
+          minimum: 0
+          examples:
+            - 1234567890
+          description: 'Issuing time (Unix epoch timestamp)'
+        email_message:
+          $ref: '#/components/schemas/IssuingEmailMessage'
+        log_entry:
+          type: string
+        api_consumer_id:
+          type:
+            - string
+            - null
+        earnable_application_id:
+          type:
+            - string
+            - null
+        ctime:
+          $ref: '#/components/schemas/ctime'
+        mtime:
+          $ref: '#/components/schemas/mtime'
+
+    EventListElement:
+      type: object
+      properties:
+        id:
+          $ref: '#/components/schemas/id'
+        name:
+          type: string
+        client_alias_id:
+          type:
+            - string
+            - null
+          pattern: '^\w{1,100}$'
+          examples:
+            - 'XYZ1234'
+        badge_id:
+          $ref: '#/components/schemas/id'
+        expires_on:
+          type:
+            - integer
+            - null
+          format: int64
+          minimum: 0
+          examples:
+            - 1234567890
+          description: 'Expiration time (Unix epoch timestamp)'
+        issued_on:
+          type: integer
+          format: int64
+          minimum: 0
+          examples:
+            - 1234567890
+          description: 'Issuing time (Unix epoch timestamp)'
+        recipient_count:
+          type: integer
+          format: int64
+          minimum: 0
+          examples:
+            - 1234
+        api_consumer_id:
+          type:
+            - string
+            - null
+        earnable_application_id:
+          type:
+            - string
+            - null
+        log_entry:
+          type:
+            - string
+            - null
+        ctime:
+          $ref: '#/components/schemas/ctime'
+        mtime:
+          $ref: '#/components/schemas/mtime'
+
+    EventRecipient:
+      type: object
+      properties:
+        event_id:
+          $ref: '#/components/schemas/id'
+        badge_id:
+          $ref: '#/components/schemas/id'
+        client_alias_id:
+          type:
+            - string
+            - null
+          pattern: '^\w{1,100}$'
+          examples:
+            - 'XYZ1234'
+        assertion_id:
+          $ref: '#/components/schemas/id'
+        email:
+          $ref: '#/components/schemas/email'
+        name:
+          type:
+            - string
+            - null
+          examples:
+            - 'Firstname Lastname'
+        receive_url:
+          type: string
+          pattern: '^https?://.+'
+          examples:
+            - 'http://example.com'
+          description: 'URL where the recipient can access this badge. The same URL is included in issuing emails.'
+        assertion_json_url:
+          type: string
+          pattern: '^https?://.+'
+          examples:
+            - 'http://example.com'
+          description: 'URL to the issued Open Badge v3.0 JSON assertion'
+        received:
+          type: boolean
+          default: false
+        in_passport:
+          type: boolean
+          default: false
+        pdf_downloaded:
+          type: boolean
+          default: false
+        issued_on:
+          type: integer
+          format: int64
+          minimum: 0
+          examples:
+            - 1234567890
+          description: 'Issuing time (Unix epoch timestamp)'
+        expires_on:
+          type:
+            - integer
+            - null
+          format: int64
+          minimum: 0
+          examples:
+            - 1234567890
+          description: 'Expiration time (Unix epoch timestamp)'
+        revoked:
+          type: boolean
+          default: false
+
+    EarnableBadgeListElement:
+      type: object
+      properties:
+        id:
+          $ref: '#/components/schemas/id'
+        badge_id:
+          $ref: '#/components/schemas/id'
+        name:
+          type: string
+        description:
+          type: string
+        language:
+          type: string
+        approval_method:
+          type: string
+          description: 'Possible values:  review, instant, secret, peer, multifeedback'
+        category:
+          description: 'list of categories of this earnable badge'
+          type: array
+          items:
+            type: string
+        not_before:
+          type:
+            - integer
+            - null
+          format: int64
+          minimum: 0
+          examples:
+            - 1234567890
+        not_after:
+          type:
+            - integer
+            - null
+          format: int64
+          minimum: 0
+          examples:
+            - 1234567890
+        client_alias_id:
+          type:
+            - string
+            - null
+          pattern: '^\w{1,100}$'
+          examples:
+            - 'XYZ1234'
+        visible:
+          type: boolean
+          default: false
+        draft:
+          type: boolean
+          default: true
+        ctime:
+          $ref: '#/components/schemas/ctime'
+        mtime:
+          $ref: '#/components/schemas/mtime'
+
+    EarnableBadge:
+      type: object
+      properties:
+        id:
+          $ref: '#/components/schemas/id'
+        badge_id:
+          $ref: '#/components/schemas/id'
+        name:
+          type: string
+        description:
+          type: string
+        intent:
+          type: string
+        language:
+          type: string
+        approval_method:
+          type: string
+          description: 'Possible values:  review, instant, secret, peer, multifeedback'
+        category:
+          description: 'list of categories of this earnable badge'
+          type: array
+          items:
+            type: string
+        apply_url:
+          $ref: '#/components/schemas/url'
+        redirect_url:
+          $ref: '#/components/schemas/url'
+        form_html:
+          type: string
+        form:
+          type: array
+          items:
+            type: object
+            properties:
+              id:
+                $ref: '#/components/schemas/id'
+              name:
+                type: string
+              type:
+                type: string
+              value:
+                type: string
+              help:
+                type: string
+              required:
+                type: boolean
+              indexed:
+                type: boolean
+              options:
+                type: array
+                items:
+                  type: string
+        not_before:
+          type:
+            - integer
+            - null
+          format: int64
+          minimum: 0
+          examples:
+            - 1234567890
+        not_after:
+          type:
+            - integer
+            - null
+          format: int64
+          minimum: 0
+          examples:
+            - 1234567890
+        client_alias_id:
+          type:
+            - string
+            - null
+          pattern: '^\w{1,100}$'
+          examples:
+            - 'XYZ1234'
+        visible:
+          type: boolean
+          default: false
+        draft:
+          type: boolean
+          default: true
+        ctime:
+          $ref: '#/components/schemas/ctime'
+        mtime:
+          $ref: '#/components/schemas/mtime'
+
+    EarnableApplicationListElement:
+      type: object
+      properties:
+        id:
+          $ref: '#/components/schemas/id'
+        earnable_id:
+          $ref: '#/components/schemas/id'
+        applicant:
+          type: string
+        email:
+          $ref: '#/components/schemas/email'
+        status:
+          type: string
+          description: 'Possible values: pending, approved, rejected, revised'
+        ctime:
+          $ref: '#/components/schemas/ctime'
+        mtime:
+          $ref: '#/components/schemas/mtime'
+
+    EarnableApplication:
+      type: object
+      properties:
+        id:
+          $ref: '#/components/schemas/id'
+        earnable_id:
+          $ref: '#/components/schemas/id'
+        applicant:
+          type: string
+        email:
+          $ref: '#/components/schemas/email'
+        status:
+          type: string
+          description: 'Possible values: pending, approved, rejected, revised'
+        form_html:
+          type: string
+        form:
+          type: array
+          items:
+            type: object
+            properties:
+              id:
+                $ref: '#/components/schemas/id'
+              name:
+                type: string
+              type:
+                type: string
+              value:
+                type: string
+              help:
+                type: string
+              required:
+                type: boolean
+              indexed:
+                type: boolean
+              options:
+                type: array
+                items:
+                  type: string
+        revision_history:
+          type: array
+          items:
+            type: object
+            properties:
+              id:
+                $ref: '#/components/schemas/id'
+              ctime:
+                $ref: '#/components/schemas/ctime'
+        feedback:
+          type: array
+          items:
+            type: object
+            properties:
+              email:
+                $ref: '#/components/schemas/email'
+              status:
+                type: string
+                description: 'Possible values: approved, rejected'
+              private_comment:
+                type: string
+              public_comment:
+                type: string
+              public_name:
+                type: string
+              ctime:
+                $ref: '#/components/schemas/ctime'
+              mtime:
+                $ref: '#/components/schemas/mtime'
+        ctime:
+          $ref: '#/components/schemas/ctime'
+        mtime:
+          $ref: '#/components/schemas/mtime'
+
+    StashedEarnableApplication:
+      type: object
+
+    EarnableApplicationRevision:
+      type: object
+      properties:
+        id:
+          $ref: '#/components/schemas/id'
+        form_html:
+          type: string
+        ctime:
+          $ref: '#/components/schemas/ctime'
+
+    IssuingEmailMessage:
+      type:
+        - object
+        - null
+      description: 'If email message is not provided at the time of issuing, default message stored in the badge will be used.'
+      properties:
+        subject:
+          type: string
+          description: 'Issuing email subject'
+        body:
+          type: string
+          description: 'Issuing email body'
+        link_text:
+          type: string
+          description: 'Issuing email link text'
+        footer:
+          type: string
+          description: 'Issuing email footer'
