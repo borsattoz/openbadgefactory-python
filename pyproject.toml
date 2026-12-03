@@ -10,7 +10,7 @@ authors = [
 ]
 keywords = ["open badges", "open badge factory", "obf", "digital credentials", "micro-credentials", "api client"]
 classifiers = [
-    "Development Status :: 2 - Pre-Alpha",
+    "Development Status :: 3 - Alpha",
     "Intended Audience :: Developers",
     "Operating System :: OS Independent",
     "Programming Language :: Python :: 3",
@@ -21,6 +21,7 @@ classifiers = [
     "Programming Language :: Python :: 3.13",
     "Programming Language :: Python :: 3.14",
     "Topic :: Education",
+    "Topic :: Internet :: WWW/HTTP",
     "Topic :: Software Development :: Libraries :: Python Modules",
     "Typing :: Typed",
 ]
@@ -39,6 +40,7 @@ docs = [
 ]
 lint = [
     "mypy>=2.4.1",
+    "pyright>=1.1.414",
     "ruff>=0.17.6",
 ]
 test = [
