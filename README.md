@@ -87,7 +87,9 @@ with Client.from_env(api_consumer_id="my-app") as obf:
         "BADGE_ID",
         [
             "pippo@topolinia.city",
-            IssueRecipient(email="paperino@paperopoli.city", name="Paolino Paperino", show_name=True),
+            IssueRecipient(
+                email="paperino@paperopoli.city", name="Paolino Paperino", show_name=True
+            ),
         ],
         event_name="Python course, December",
         log_entry={"course_id": 123},
