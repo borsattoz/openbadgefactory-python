@@ -39,7 +39,7 @@ def _image_file(raw: RawBody) -> ImageFile:
 
 
 class _BadgeSpecs:
-    """Request builders shared by :class:`Badges` and :class:`AsyncBadges`."""
+    """Request builders shared by ``Badges`` and ``AsyncBadges``."""
 
     _client_id: str
 
@@ -207,7 +207,10 @@ class Badges(_BadgeSpecs):
 
 
 class AsyncBadges(_BadgeSpecs):
-    """Badge classes of your organisation (async): ``client.badges``."""
+    """Badge classes of your organisation (async): ``client.badges``.
+
+    Same methods as [`Badges`][openbadgefactory.resources.Badges], to be awaited.
+    """
 
     def __init__(self, client: AsyncClient) -> None:
         self._client = client
@@ -216,7 +219,10 @@ class AsyncBadges(_BadgeSpecs):
     async def list(
         self, *, draft: bool | None = None, limit: int = MAX_PAGE_SIZE, offset: int = 0
     ) -> Page[BadgeSummary]:
-        """Return one page of badges; see :meth:`Badges.list`."""
+        """Return one page of badges.
+
+        See [`Badges.list`][openbadgefactory.resources.Badges.list].
+        """
         return await self._client._execute(self._list_spec(draft=draft, limit=limit, offset=offset))
 
     def iter(
@@ -231,15 +237,22 @@ class AsyncBadges(_BadgeSpecs):
         )
 
     async def get(self, badge_id: str) -> Badge:
+        """Fetch a single badge; see [`Badges.get`][openbadgefactory.resources.Badges.get]."""
         return await self._client._execute(self._get_spec(badge_id))
 
     async def create(self, badge: BadgeRequest) -> OperationResult:
+        """Create a badge; see [`Badges.create`][openbadgefactory.resources.Badges.create]."""
         return await self._client._execute(self._create_spec(badge))
 
     async def update(self, badge_id: str, badge: BadgeRequest) -> OperationResult:
+        """Replace the content of a badge.
+
+        See [`Badges.update`][openbadgefactory.resources.Badges.update].
+        """
         return await self._client._execute(self._update_spec(badge_id, badge))
 
     async def delete(self, badge_id: str) -> OperationResult:
+        """Delete a badge; see [`Badges.delete`][openbadgefactory.resources.Badges.delete]."""
         return await self._client._execute(self._delete_spec(badge_id))
 
     async def images(
@@ -249,16 +262,25 @@ class AsyncBadges(_BadgeSpecs):
         limit: int = MAX_IMAGE_PAGE_SIZE,
         offset: int = 0,
     ) -> Page[BadgeImage]:
+        """Return one page of badge images.
+
+        See [`Badges.images`][openbadgefactory.resources.Badges.images].
+        """
         return await self._client._execute(
             self._images_spec(thumbnail=thumbnail, limit=limit, offset=offset)
         )
 
     async def download_image(self, badge_id: str) -> ImageFile:
+        """Download the image of one badge.
+
+        See [`Badges.download_image`][openbadgefactory.resources.Badges.download_image].
+        """
         return await self._client._execute(self._download_image_spec(badge_id))
 
     def iter_images(
         self, *, thumbnail: bool | None = None, page_size: int = MAX_IMAGE_PAGE_SIZE
     ) -> AsyncIterator[BadgeImage]:
+        """Iterate over every badge image: ``async for image in client.badges.iter_images()``."""
         check_limit(page_size, MAX_IMAGE_PAGE_SIZE)
 
         return apaginate(

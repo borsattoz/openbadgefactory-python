@@ -57,7 +57,7 @@ def _assertion_evidence_list(body: Any) -> list[AssertionEvidence]:
 
 
 class _EventSpecs:
-    """Request builders shared by :class:`Events` and :class:`AsyncEvents`."""
+    """Request builders shared by ``Events`` and ``AsyncEvents``."""
 
     _client_id: str
     _api_consumer_id: str | None
@@ -264,10 +264,14 @@ class Events(_EventSpecs):
     ) -> OperationResult:
         """Issue a badge; the new event id is in ``resource_id`` of the result.
 
+        This call is never retried after it may have reached the API, so a
+        badge cannot be issued twice by the client itself.
+
         Args:
             badge_id: The badge to issue.
-            recipients: E-mail addresses, or :class:`~openbadgefactory.models.IssueRecipient`
-                objects to also set the name, ``show_name`` and evidence. 1-10000.
+            recipients: E-mail addresses, or
+                [`IssueRecipient`][openbadgefactory.models.IssueRecipient] objects
+                to also set the name, ``show_name`` and evidence. 1-10000.
             api_consumer_id: Overrides the client's ``api_consumer_id`` for this call.
             event_name: Name of the issuing event.
             issued_on: Issuing time; default now. Datetimes must be timezone-aware.
@@ -279,9 +283,6 @@ class Events(_EventSpecs):
             send_email: Notify recipients by e-mail (API default: yes).
             show_report: Show the event in reports (API default: yes).
             email_message: Custom notification e-mail; default the badge's own.
-
-        This call is never retried after it may have reached the API, so a
-        badge cannot be issued twice by the client itself.
 
         """
         return self._client._execute(
@@ -473,7 +474,10 @@ class Events(_EventSpecs):
 
 
 class AsyncEvents(_EventSpecs):
-    """Issuing events (async): ``client.events``. Same methods as :class:`Events`."""
+    """Issuing events (async): ``client.events``.
+
+    Same methods as [`Events`][openbadgefactory.resources.Events], to be awaited.
+    """
 
     def __init__(self, client: AsyncClient) -> None:
         self._client = client
@@ -496,7 +500,7 @@ class AsyncEvents(_EventSpecs):
         show_report: bool | None = None,
         email_message: EmailMessage | None = None,
     ) -> OperationResult:
-        """Issue a badge; see :meth:`Events.issue`."""
+        """Issue a badge; see [`Events.issue`][openbadgefactory.resources.Events.issue]."""
         return await self._client._execute(
             self._issue_spec(
                 badge_id,
@@ -529,7 +533,10 @@ class AsyncEvents(_EventSpecs):
         limit: int = MAX_PAGE_SIZE,
         offset: int = 0,
     ) -> Page[EventSummary]:
-        """Return one page of issuing events; see :meth:`Events.list`."""
+        """Return one page of issuing events.
+
+        See [`Events.list`][openbadgefactory.resources.Events.list].
+        """
         filters = self._filters(
             event_name=event_name,
             email=email,
@@ -591,7 +598,10 @@ class AsyncEvents(_EventSpecs):
         limit: int = MAX_PAGE_SIZE,
         offset: int = 0,
     ) -> Page[Recipient]:
-        """Return one page of recipients; see :meth:`Events.recipients`."""
+        """Return one page of recipients.
+
+        See [`Events.recipients`][openbadgefactory.resources.Events.recipients].
+        """
         filters = self._filters(
             event_name=event_name,
             email=email,
@@ -642,20 +652,37 @@ class AsyncEvents(_EventSpecs):
         )
 
     async def get(self, event_id: str) -> Event:
+        """Fetch one issuing event; see [`Events.get`][openbadgefactory.resources.Events.get]."""
         return await self._client._execute(self._get_spec(event_id))
 
     async def revoke(self, event_id: str, emails: Sequence[str]) -> OperationResult:
+        """Revoke an issued badge.
+
+        See [`Events.revoke`][openbadgefactory.resources.Events.revoke].
+        """
         return await self._client._execute(self._revoke_spec(event_id, emails))
 
     async def evidence(self, event_id: str) -> builtins.list[AssertionEvidence]:
+        """Return the evidence of an event.
+
+        See [`Events.evidence`][openbadgefactory.resources.Events.evidence].
+        """
         return await self._client._execute(self._evidence_spec(event_id))
 
     async def assertion_evidence(self, event_id: str, assertion_id: str) -> builtins.list[Evidence]:
+        """Return the evidence of one issued badge.
+
+        See [`Events.assertion_evidence`][openbadgefactory.resources.Events.assertion_evidence].
+        """
         return await self._client._execute(self._assertion_evidence_spec(event_id, assertion_id))
 
     async def add_evidence(
         self, event_id: str, assertion_id: str, evidence: Sequence[Evidence | EvidenceInput]
     ) -> OperationResult:
+        """Add evidence to one issued badge.
+
+        See [`Events.add_evidence`][openbadgefactory.resources.Events.add_evidence].
+        """
         return await self._client._execute(
             self._add_evidence_spec(event_id, assertion_id, evidence)
         )
@@ -663,6 +690,10 @@ class AsyncEvents(_EventSpecs):
     async def delete_evidence(
         self, event_id: str, assertion_id: str, evidence_url: str
     ) -> OperationResult:
+        """Delete one piece of evidence.
+
+        See [`Events.delete_evidence`][openbadgefactory.resources.Events.delete_evidence].
+        """
         return await self._client._execute(
             self._delete_evidence_spec(event_id, assertion_id, evidence_url)
         )

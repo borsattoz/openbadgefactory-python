@@ -1,6 +1,6 @@
 """Synchronous and asynchronous clients for the Open Badge Factory API v2.
 
-Both clients execute :class:`~openbadgefactory._base.RequestSpec` objects in the
+Both clients execute ``RequestSpec`` objects in the
 same way; they only differ in how they send requests and how they sleep
 between retries. Resource namespaces (badges, events...) build the specs.
 """
@@ -52,7 +52,7 @@ def _wrap_transport_error(error: httpx.RequestError) -> exc.APIConnectionError:
 
 
 class _BaseClient:
-    """Configuration and helpers shared by :class:`Client` and :class:`AsyncClient`."""
+    """Configuration and helpers shared by ``Client`` and ``AsyncClient``."""
 
     def __init__(self, settings: Settings) -> None:
         self._settings = settings
@@ -65,6 +65,7 @@ class _BaseClient:
 
     @property
     def base_url(self) -> str:
+        """API host the client talks to."""
         return self._settings.base_url
 
     @property
@@ -130,14 +131,23 @@ class Client(_BaseClient):
         api_consumer_id: Label stored with every badge this client issues, to
             find them later (e.g. ``"moodle-plugin"``); default: no label.
         http_client: An ``httpx.Client`` to use (proxies, custom TLS...);
-            it is not closed by :meth:`close`.
+            it is not closed by [`close`][openbadgefactory.Client.close].
 
-    Use it as a context manager, or call :meth:`close` when done::
+    Use it as a context manager, or call [`close`][openbadgefactory.Client.close]
+    when done:
 
-        with Client("ORG123", "secret") as obf:
-            obf.ping()
+    ```python
+    with Client("ORG123", "secret") as obf:
+        obf.ping()
+    ```
 
     """
+
+    badges: Badges
+    """Badge classes of your organisation."""
+
+    events: Events
+    """Issuing events: issue badges, search events and recipients, revoke, evidence."""
 
     def __init__(
         self,
@@ -203,16 +213,15 @@ class Client(_BaseClient):
 
         self._owns_http = http_client is None
         self._http = http_client or httpx.Client(timeout=settings.timeout)
-        #: Badge classes of your organisation.
         self.badges = Badges(self)
-        #: Issuing events: issue, search, revoke, evidence.
         self.events = Events(self)
 
     def ping(self) -> bool:
         """Check that the API is reachable and the credentials work.
 
         Returns the ``success`` flag of the API's answer; failures raise, e.g.
-        :class:`~openbadgefactory.AuthenticationError` for wrong credentials.
+        [`AuthenticationError`][openbadgefactory.exceptions.AuthenticationError]
+        for wrong credentials.
         """
         return self._execute(self._ping_spec())
 
@@ -280,13 +289,22 @@ class Client(_BaseClient):
 class AsyncClient(_BaseClient):
     """Asynchronous client for the Open Badge Factory REST API v2.
 
-    Same arguments as :class:`Client`, with an ``httpx.AsyncClient`` as
-    ``http_client``. Use it as an async context manager, or ``await aclose()``::
+    Same arguments as [`Client`][openbadgefactory.Client], with an
+    ``httpx.AsyncClient`` as ``http_client``. Use it as an async context
+    manager, or ``await aclose()`` when done:
 
-        async with AsyncClient("ORG123", "secret") as obf:
-            await obf.ping()
+    ```python
+    async with AsyncClient("ORG123", "secret") as obf:
+        await obf.ping()
+    ```
 
     """
+
+    badges: AsyncBadges
+    """Badge classes of your organisation."""
+
+    events: AsyncEvents
+    """Issuing events: issue badges, search events and recipients, revoke, evidence."""
 
     def __init__(
         self,
@@ -348,9 +366,7 @@ class AsyncClient(_BaseClient):
 
         self._owns_http = http_client is None
         self._http = http_client or httpx.AsyncClient(timeout=settings.timeout)
-        #: Badge classes of your organisation.
         self.badges = AsyncBadges(self)
-        #: Issuing events: issue, search, revoke, evidence.
         self.events = AsyncEvents(self)
 
     async def ping(self) -> bool:

@@ -35,8 +35,9 @@ dependencies = [
 
 [dependency-groups]
 docs = [
-    "mkdocs-material>=9.7.7",
-    "mkdocstrings[python]>=1.0.6",
+    "griffe-pydantic>=1.3.2",
+    "mkdocstrings-python>=2.0.11",
+    "zensical>=0.1.5",
 ]
 lint = [
     "mypy>=2.4.1",
@@ -62,7 +63,7 @@ codegen = [
 
 [project.urls]
 Homepage = "https://github.com/borsattoz/openbadgefactory-python"
-Documentation = "https://github.com/borsattoz/openbadgefactory-python#readme"
+Documentation = "https://borsattoz.github.io/openbadgefactory-python/"
 Source = "https://github.com/borsattoz/openbadgefactory-python"
 Issues = "https://github.com/borsattoz/openbadgefactory-python/issues"
 Changelog = "https://github.com/borsattoz/openbadgefactory-python/blob/main/CHANGELOG.md"
@@ -70,6 +71,10 @@ Changelog = "https://github.com/borsattoz/openbadgefactory-python/blob/main/CHAN
 [build-system]
 requires = ["uv_build>=0.13.5,<0.14.0"]
 build-backend = "uv_build"
+
+[tool.uv.dependency-groups]
+# The documentation tools need a newer Python than the library itself.
+docs = { requires-python = ">=3.11" }
 
 [tool.uv.build-backend]
 source-include = ["tests/**", "examples/**"]

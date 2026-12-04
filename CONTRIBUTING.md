@@ -12,7 +12,7 @@ Open an [issue](https://github.com/borsattoz/openbadgefactory-python/issues) wit
 - what you expected and what happened, with the full traceback.
 
 **Never paste your client secret or access tokens.**
-For security issues, follow [SECURITY.md](SECURITY.md) instead.
+For security issues, follow [SECURITY.md](https://github.com/borsattoz/openbadgefactory-python/blob/main/SECURITY.md) instead.
 
 ## Development setup
 
@@ -40,6 +40,21 @@ uv run --group codegen scripts/update_spec.py --check
 
 The tests never contact the real API: HTTP calls are simulated with
 [respx](https://lundberg.github.io/respx/).
+
+## Documentation
+
+The documentation site is built with [Zensical](https://zensical.org) from
+`docs/`, and published to GitHub Pages on every push to `main`:
+
+```bash
+uv run --group docs zensical serve                   # live preview on http://localhost:8000
+uv run --group docs zensical build --clean --strict  # the same check as CI
+```
+
+- The API reference is generated from the docstrings (Google style). Link to
+  other objects with `` [`Client.close`][openbadgefactory.Client.close] ``.
+- Some pages include parts of `README.md`, `CHANGELOG.md`, `CONTRIBUTING.md`
+  and the scripts in `examples/` with `--8<--`: edit those files, not a copy.
 
 ## The OpenAPI spec and generated models
 

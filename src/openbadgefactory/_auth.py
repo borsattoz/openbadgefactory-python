@@ -7,7 +7,7 @@ revoked), the token is renewed once and the request sent again.
 Credentials travel only in the form body of the token request: OBF documents
 HTTP Basic auth too, but it does not work in practice.
 
-One :class:`ClientCredentialsAuth` serves both the sync and the async client:
+One ``ClientCredentialsAuth`` serves both the sync and the async client:
 locks make concurrent requests share a single token renewal.
 """
 

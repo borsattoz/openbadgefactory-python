@@ -1,24 +1,27 @@
 """Exceptions raised by the Open Badge Factory client.
 
-Every error raised by this library derives from :class:`OBFError`, so callers
-can catch a single type; ``httpx``and ``pydantic`` exceptions never leak out
-(they are kept as ``__cause__`` for debugging).
+Every error raised by this library derives from
+[`OBFError`][openbadgefactory.exceptions.OBFError], so callers can catch a single
+type; ``httpx`` and ``pydantic`` exceptions never leak out (they are kept as
+``__cause__`` for debugging).
 
-Hierarchy::
+Hierarchy:
 
-    OBFError
-    ├── APIConnectionError            the API could not be reached
-    │   └── APITimeoutError           ... because the request timed out
-    ├── ResponseValidationError       the API answered, but not as the spec says
-    └── APIError                      the API answered with an HTTP error
-        ├── BadRequestError           400, 409, 422
-        ├── AuthenticationError       401
-        ├── PermissionDeniedError     403
-        ├── NotFoundError             404
-        ├── RateLimitError            429
-        └── ServerError               5xx
+```text
+OBFError
+├── APIConnectionError            the API could not be reached
+│   └── APITimeoutError           ... because the request timed out
+├── ResponseValidationError       the API answered, but not as the spec says
+└── APIError                      the API answered with an HTTP error
+    ├── BadRequestError           400, 409, 422
+    ├── AuthenticationError       401
+    ├── PermissionDeniedError     403
+    ├── NotFoundError             404
+    ├── RateLimitError            429
+    └── ServerError               5xx
+```
 
-Other error statuses raise :class:`APIError` itself.
+Other error statuses raise [`APIError`][openbadgefactory.exceptions.APIError] itself.
 """
 
 from __future__ import annotations

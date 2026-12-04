@@ -48,7 +48,7 @@ def decode_body(response: httpx.Response) -> Any:
 
 
 def raise_for_status(response: httpx.Response) -> None:
-    """Raise the matching :mod:`~openbadgefactory.exceptions` class unless the status is 2xx.
+    """Raise the matching exception of ``openbadgefactory.exceptions`` unless the status is 2xx.
 
     Redirects count as errors too: the client does not follow them, so a 3xx
     means the API did not answer the request as documented.
@@ -117,7 +117,7 @@ def parse_model(body: Any, model: type[ModelT]) -> ModelT:
     """Validate a decoded body as ``model``.
 
     Works with generic models too, e.g. ``parse_model(body, Page[BadgeSummary])``.
-    A body that does not match raises :class:`~openbadgefactory.ResponseValidationError`,
+    A body that does not match raises ``ResponseValidationError``,
     with the pydantic error as ``__cause__``.
     """
     try:

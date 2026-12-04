@@ -76,10 +76,12 @@ class _Timestamps:
 
     @property
     def created_at(self) -> datetime | None:
+        """Creation time (``ctime``) as an aware UTC datetime."""
         return _to_datetime(self.ctime)
 
     @property
     def modified_at(self) -> datetime | None:
+        """Last modification time (``mtime``) as an aware UTC datetime."""
         return _to_datetime(self.mtime)
 
 
@@ -92,10 +94,12 @@ class _IssuingTimes:
 
     @property
     def issued_at(self) -> datetime | None:
+        """Issuing time (``issued_on``) as an aware UTC datetime."""
         return _to_datetime(self.issued_on)
 
     @property
     def expires_at(self) -> datetime | None:
+        """Expiry time (``expires_on``) as an aware UTC datetime, if the badge expires."""
         return _to_datetime(self.expires_on)
 
 
@@ -131,6 +135,7 @@ class _LocalizedContent:
 
     @property
     def languages(self) -> list[str]:
+        """Languages the badge content is available in, e.g. ``["en", "it"]``."""
         return [item.language for item in self.content or []]
 
 
@@ -223,7 +228,10 @@ class AssertionEvidence(g.ResultItem2):
 
 
 class IssueRecipient(g.RecipientItem):
-    """One recipient in an :class:`IssueRequest`. ``name`` is required (may be ``None``)."""
+    """One recipient for [`Events.issue`][openbadgefactory.resources.Events.issue].
+
+    ``name`` is required by the API, but may be ``None``.
+    """
 
 
 class IssueRequest(g.V2EventClientIdBadgeIdIssuePostRequest):

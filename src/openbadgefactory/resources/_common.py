@@ -36,7 +36,7 @@ _ID_PATTERN = re.compile(r"\w{1,100}", re.ASCII)
 
 
 def check_id(value: str, name: str) -> str:
-    """Return ``value`` if it is a valid OBF id, else raise :class:`ValueError`.
+    """Return ``value`` if it is a valid OBF id, else raise ``ValueError``.
 
     Checking ids before building a path means a value like ``"../x"`` can never
     change which endpoint is called.
@@ -139,7 +139,7 @@ def paginate(fetch: Callable[[int, int], Page[T]], page_size: int) -> Iterator[T
 async def apaginate(
     fetch: Callable[[int, int], Awaitable[Page[T]]], page_size: int
 ) -> AsyncIterator[T]:
-    """Async version of :func:`paginate`."""
+    """Async version of ``paginate``."""
     offset = 0
 
     while True:

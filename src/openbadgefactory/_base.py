@@ -1,7 +1,7 @@
 """Settings, retry policy and request description shared by both clients.
 
 Nothing here performs I/O: the sync and async clients only differ in how they
-send a :class:`RequestSpec` and how they wait between retries.
+send a ``RequestSpec`` and how they wait between retries.
 """
 
 from __future__ import annotations
@@ -60,7 +60,7 @@ T = TypeVar("T")
 class RequestSpec(Generic[T]):
     """A fully described API call: the clients send it, ``parse`` builds the result.
 
-    ``parse`` receives the decoded body (JSON or text), or a :class:`RawBody`
+    ``parse`` receives the decoded body (JSON or text), or a ``RawBody``
     when ``raw`` is set, e.g. for images. ``accept`` replaces the default
     ``Accept: application/json`` header. ``idempotent`` overrides the guess
     made from the HTTP method, for endpoints that do not follow HTTP semantics.
@@ -149,7 +149,7 @@ class RetryPolicy:
     def delay(self, attempt: int, retry_after: float | None = None) -> float:
         """Seconds to wait before retry number ``attempt + 1``.
 
-        The server's ``Retry-After`` when given (:meth:`should_retry` already
+        The server's ``Retry-After`` when given (``should_retry`` already
         refused values above ``max_retry_after``), otherwise exponential
         backoff with jitter, up to ``max_backoff``.
         """
@@ -195,7 +195,7 @@ class Settings:
             timeout: Seconds for each HTTP request.
             max_retries: Retries after the first attempt (0 disables them).
             max_retry_after: Longest ``Retry-After`` to wait for before retrying;
-                longer waits raise :class:`~openbadgefactory.RateLimitError`.
+                longer waits raise ``RateLimitError``.
             user_agent: Identifies your application; appended to the library's
                 own ``User-Agent``, never replacing it.
             api_consumer_id: Label stored with every badge this client issues,
