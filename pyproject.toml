@@ -65,7 +65,7 @@ Homepage = "https://github.com/borsattoz/openbadgefactory-python"
 Documentation = "https://github.com/borsattoz/openbadgefactory-python#readme"
 Source = "https://github.com/borsattoz/openbadgefactory-python"
 Issues = "https://github.com/borsattoz/openbadgefactory-python/issues"
-Changelog = "https://github.com/borsattoz/openbadgefactory-python/blob/main/CHANGELOG.md"
+Changelog = "https://github.com/borsattoz/openbadgefactory-python/blob/master/CHANGELOG.md"
 
 [build-system]
 requires = ["uv_build>=0.13.5,<0.14.0"]
