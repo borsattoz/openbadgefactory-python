@@ -97,7 +97,7 @@ def timestamp(value: datetime | int | None, name: str) -> int | None:
 
 
 #: Allowed by the spec for the ``log_entry`` search filter.
-_LOG_ENTRY_FILTER = re.compile(r"[a-zA-Z0-9,:_-]{3, 100}")
+_LOG_ENTRY_FILTER = re.compile(r"[a-zA-Z0-9,:_-]{3,100}")
 
 
 def log_entry_filter(value: str | Mapping[str, str | int] | None) -> str | None:
