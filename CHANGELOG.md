@@ -21,4 +21,4 @@ Until 1.0, minor releases may contain breaking changes: they are listed under **
 - Exception hierarchy rooted in `OBFError`.
 - Runnable examples in `examples/`.
 
-[Unreleased]: https://github.com/borsattoz/openbadgefactory-python/commits/master
+[Unreleased]: https://github.com/borsattoz/openbadgefactory-python/commits/main

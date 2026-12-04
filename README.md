@@ -3,7 +3,7 @@
 [![CI](https://github.com/borsattoz/openbadgefactory-python/actions/workflows/ci.yml/badge.svg)](https://github.com/borsattoz/openbadgefactory-python/actions/workflows/ci.yml)
 [![PyPI](https://img.shields.io/pypi/v/openbadgefactory)](https://pypi.org/project/openbadgefactory/)
 [![Python versions](https://img.shields.io/pypi/pyversions/openbadgefactory)](https://pypi.org/project/openbadgefactory/)
-[![License: MIT](https://img.shields.io/pypi/l/openbadgefactory)](https://github.com/borsattoz/openbadgefactory-python/blob/master/LICENSE)
+[![License: MIT](https://img.shields.io/pypi/l/openbadgefactory)](https://github.com/borsattoz/openbadgefactory-python/blob/main/LICENSE)
 
 An unofficial, typed Python client for the
 [Open Badge Factory](https://openbadgefactory.com) REST API (v2).
@@ -178,15 +178,15 @@ not wrapped yet: their models are available in `openbadgefactory.models`.
 
 ## Examples
 
-Complete, runnable scripts are in [`examples/`](https://github.com/borsattoz/openbadgefactory-python/tree/master/examples).
+Complete, runnable scripts are in [`examples/`](https://github.com/borsattoz/openbadgefactory-python/tree/main/examples).
 
 ## Contributing
 
 Bug reports and pull requests are welcome: see
-[CONTRIBUTING.md](https://github.com/borsattoz/openbadgefactory-python/blob/master/CONTRIBUTING.md).
+[CONTRIBUTING.md](https://github.com/borsattoz/openbadgefactory-python/blob/main/CONTRIBUTING.md).
 To report a security issue, see
-[SECURITY.md](https://github.com/borsattoz/openbadgefactory-python/blob/master/SECURITY.md).
+[SECURITY.md](https://github.com/borsattoz/openbadgefactory-python/blob/main/SECURITY.md).
 
 ## License
 
-[MIT](https://github.com/borsattoz/openbadgefactory-python/blob/master/LICENSE)
+[MIT](https://github.com/borsattoz/openbadgefactory-python/blob/main/LICENSE)
