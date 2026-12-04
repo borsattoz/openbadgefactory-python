@@ -8,6 +8,8 @@ Until 1.0, minor releases may contain breaking changes: they are listed under **
 
 ## [Unreleased]
 
+## [0.1.0a1] - 2026-12-04
+
 ### Added
 
 - `Client` and `AsyncClient`, with `from_env()` to read credentials from `OBF_CLIENT_ID`,
@@ -22,3 +24,4 @@ Until 1.0, minor releases may contain breaking changes: they are listed under **
 - Runnable examples in `examples/`.
 
 [Unreleased]: https://github.com/borsattoz/openbadgefactory-python/commits/main
+[0.1.0a1]: https://github.com/borsattoz/openbadgefactory-python/releases/tag/v0.1.0a1

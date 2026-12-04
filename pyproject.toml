@@ -1,6 +1,6 @@
 [project]
 name = "openbadgefactory"
-version = "0.1.0.dev0"
+version = "0.1.0a1"
 description = "Unofficial Python client for the Open Badge Factory REST API"
 readme = "README.md"
 license = "MIT"
