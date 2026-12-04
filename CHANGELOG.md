@@ -1,0 +1,24 @@
+# Changelog
+
+All notable changes to this project are documented in this file.
+
+The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
+and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
+Until 1.0, minor releases may contain breaking changes: they are listed under **Changed**.
+
+## [Unreleased]
+
+### Added
+
+- `Client` and `AsyncClient`, with `from_env()` to read credentials from `OBF_CLIENT_ID`,
+  `OBF_CLIENT_SECRET` and `OBF_BASE_URL`.
+- OAuth2 client credentials authentication, with cached and automatically renewed tokens.
+- Retries with exponential backoff and `Retry-After` for connection errors, `429` and `5xx`;
+  non-idempotent requests are never retried once they may have reached the API.
+- `badges`: list, iterate, get, create, update, delete, list and download images.
+- `events`: issue, list, iterate, get, recipients, revoke, and assertion evidence.
+- Typed models generated from the OBF OpenAPI spec, version 202608.
+- Exception hierarchy rooted in `OBFError`.
+- Runnable examples in `examples/`.
+
+[Unreleased]: https://github.com/borsattoz/openbadgefactory-python/commits/master
