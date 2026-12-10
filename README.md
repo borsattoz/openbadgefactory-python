@@ -4,9 +4,12 @@
 [![PyPI](https://img.shields.io/pypi/v/openbadgefactory)](https://pypi.org/project/openbadgefactory/)
 [![Python versions](https://img.shields.io/pypi/pyversions/openbadgefactory)](https://pypi.org/project/openbadgefactory/)
 [![License: MIT](https://img.shields.io/pypi/l/openbadgefactory)](https://github.com/borsattoz/openbadgefactory-python/blob/main/LICENSE)
+[![Docs](https://img.shields.io/badge/docs-github.io-blue)](https://borsattoz.github.io/openbadgefactory-python/)
 
 An unofficial, typed Python client for the
 [Open Badge Factory](https://openbadgefactory.com) REST API (v2).
+
+**Documentation: <https://borsattoz.github.io/openbadgefactory-python/>**
 
 > [!NOTE]
 > This project is **not affiliated with or endorsed by** Open Badge Factory Ltd.
@@ -16,6 +19,7 @@ An unofficial, typed Python client for the
 
 ## Features
 
+<!-- --8<-- [start:features] -->
 - Sync (`Client`) and async (`AsyncClient`) clients with the same API.
 - Fully typed: Pydantic v2 models generated from the official OpenAPI spec, checked with mypy `--strict` and pyright.
 - OAuth2 client credentials handled for you: tokens are fetched, cached, shared between threads or tasks, and renewed before they expire.
@@ -23,16 +27,20 @@ An unofficial, typed Python client for the
 - Safe retries: connection errors, `429` and `5xx` responses are retried with exponential backoff and `Retry-After`. Requests that would not be safe to repeat, such as issuing a badge, are never retried once they may have reached the API.
 - Input checked before sending: ids, e-mail lists, timezone-aware dates, page sizes.
 - A clear exception hierarchy rooted in `OBFError`.
+<!-- --8<-- [end:features] -->
 
 ## Installation
 
+<!-- --8<-- [start:installation] -->
 ```bash
-pip install --pre openbadgefactory
+pip install openbadgefactory
 # or
-uv add --prerelease=allow openbadgefactory
+uv add openbadgefactory
 ```
 
-Python 3.10 or later is required. `--pre` is needed while only alpha releases exist.
+Python 3.10 or later is required. Only alpha releases exist for now, and they
+are installed by default until a stable release comes out.
+<!-- --8<-- [end:installation] -->
 
 ## Credentials
 
