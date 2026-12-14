@@ -1,6 +1,6 @@
 """Save the image of every published badge into a folder.
 
-::
+Usage:
 
     OBF_CLIENT_ID=... OBF_CLIENT_SECRET=... uv run examples/download_badge_images.py images/
 

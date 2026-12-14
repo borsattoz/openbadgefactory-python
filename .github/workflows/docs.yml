@@ -1,0 +1,56 @@
+name: Docs
+
+# Publishes the documentation to GitHub Pages
+# (https://borsattoz.github.io/openbadgefactory-python/) from main.
+# Pull requests only build it, in the CI workflow.
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+# Nothing by default: each job asks only for what it needs.
+permissions: {}
+
+# Only the latest push is published; never cancel a deployment halfway.
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+jobs:
+  build:
+    name: Build
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      # No cache: the published site must not depend on a cache another workflow could have written.
+      - uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
+        with:
+          enable-cache: false
+      - name: Install the documentation tools
+        run: uv sync --locked --only-group docs
+      - name: Build (warnings are errors)
+        run: uv run --no-sync zensical build --clean --strict
+      - uses: actions/upload-pages-artifact@fc324d3547104276b827a68afc52ff2a11cc49c9 # v5.0.0
+        with:
+          path: site
+
+  deploy:
+    name: Deploy to GitHub Pages
+    needs: build
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    permissions:
+      pages: write # publish the site
+      id-token: write # prove the deployment comes from this workflow
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@368f82528645a54fb793d4d04e342629a3f51346 # v5.0.1

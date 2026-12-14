@@ -1,6 +1,6 @@
 """List the badges of your organisation, page after page.
 
-::
+Usage:
 
     OBF_CLIENT_ID=... OBF_CLIENT_SECRET=... uv run examples/list_badges.py
     OBF_CLIENT_ID=... OBF_CLIENT_SECRET=... uv run examples/list_badges.py --drafts

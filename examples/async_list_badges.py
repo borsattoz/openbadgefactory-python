@@ -1,6 +1,6 @@
 """List badges with the async client, fetching their details concurrently.
 
-::
+Usage:
 
     OBF_CLIENT_ID=... OBF_CLIENT_SECRET=... uv run examples/async_list_badges.py
 
@@ -19,6 +19,7 @@ from openbadgefactory import AsyncClient, Badge
 CONCURRENCY = 5
 
 
+# --8<-- [start:fetch_all]
 async def fetch_all() -> list[Badge]:
     async with AsyncClient.from_env() as obf:
         ids = [badge.id async for badge in obf.badges.iter()]
@@ -29,6 +30,9 @@ async def fetch_all() -> list[Badge]:
                 return await obf.badges.get(badge_id)
 
         return await asyncio.gather(*(fetch(badge_id) for badge_id in ids))
+
+
+# --8<-- [end:fetch_all]
 
 
 def main() -> int:

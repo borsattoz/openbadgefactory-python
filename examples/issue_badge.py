@@ -1,6 +1,6 @@
 """Issue a badge to one or more people: a dry run unless you pass ``--yes``.
 
-::
+Usage:
 
     uv run examples/issue_badge.py BADGE_ID ada@example.com alan@example.com
     uv run examples/issue_badge.py BADGE_ID ada@example.com --yes --no-email

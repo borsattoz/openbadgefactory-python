@@ -1,6 +1,6 @@
 """Check that the API is reachable and your credentials work.
 
-Run it with your organisation id and API secret (Admin tools > API)::
+Run it with your organisation id and API secret (Admin tools > API):
 
     OBF_CLIENT_ID=... OBF_CLIENT_SECRET=... uv run examples/ping.py
 

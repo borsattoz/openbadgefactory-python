@@ -88,11 +88,27 @@ jobs:
           uv run --isolated --no-project --with dist/*.whl
           python -c "import openbadgefactory as m; print(m.__version__, m.API_SPEC_VERSION)"
 
+  docs:
+    name: Build the documentation
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
+        with:
+          enable-cache: true
+      - name: Install the documentation tools
+        run: uv sync --locked --only-group docs
+      - name: Build (warnings are errors)
+        run: uv run --no-sync zensical build --clean --strict
+
   # A single required check for branch protection, whatever the matrix contains.
   all-green:
     name: All checks passed
     if: always()
-    needs: [lint, test, build]
+    needs: [lint, test, build, docs]
     runs-on: ubuntu-latest
     timeout-minutes: 5
     steps:
