@@ -163,6 +163,30 @@ def test_update(client: Client, api: respx.MockRouter) -> None:
     assert json.loads(route.calls.last.request.content)["primary_language"] == "en"
 
 
+def test_update_a_badge_read_from_the_api(client: Client, api: respx.MockRouter) -> None:
+    stored = {
+        "id": "B1",
+        "image": IMAGE,
+        "primary_language": "en",
+        "content": [CONTENT],
+        "category": ["python"],
+        "expires": 0,
+        "draft": False,
+        "ctime": 1700000000,
+    }
+    api.get(f"{BADGES}/B1").mock(return_value=httpx.Response(200, json=stored))
+    route = api.put(f"{BADGES}/B1").mock(
+        return_value=httpx.Response(200, json={"success": True, "resource_id": "B1"})
+    )
+
+    badge = client.badges.get("B1")
+    client.badges.update(badge.id, badge.to_request(category=["python", "beginners"]))
+
+    sent = json.loads(route.calls.last.request.content)
+    expected = {k: v for k, v in stored.items() if k not in {"id", "ctime"}}
+    assert sent == {**expected, "category": ["python", "beginners"]}
+
+
 def test_delete(client: Client, api: respx.MockRouter) -> None:
     route = api.delete(f"{BADGES}/B1").mock(
         return_value=httpx.Response(200, json={"success": True})

@@ -40,6 +40,10 @@ Unknown fields sent by a newer API are kept, not rejected.
       heading_level: 3
       inherited_members: true
 
+::: openbadgefactory.models.BadgeChanges
+    options:
+      heading_level: 3
+
 ## Issuing
 
 ::: openbadgefactory.models.EventSummary

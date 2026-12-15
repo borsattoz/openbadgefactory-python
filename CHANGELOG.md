@@ -8,6 +8,13 @@ Until 1.0, minor releases may contain breaking changes: they are listed under **
 
 ## [Unreleased]
 
+### Added
+
+- `Badge.to_request()` builds the request to update a badge read from the API,
+  with only the given fields changed. It raises an error rather than reset a
+  field the API did not send, or send an image that is not a PNG.
+- User guide: how to change a badge, and how to work with categories and tags.
+
 ## [0.1.0a2] - 2026-12-15
 
 ### Added

@@ -88,7 +88,62 @@ result = obf.badges.create(
 badge_id = result.resource_id
 ```
 
-[`update()`][openbadgefactory.resources.Badges.update] replaces the content of a
-badge you own (shared badges can be issued but not changed), and
-[`delete()`][openbadgefactory.resources.Badges.delete] removes it. All three
-return an [`OperationResult`][openbadgefactory.models.OperationResult].
+[`delete()`][openbadgefactory.resources.Badges.delete] removes a badge. Both
+return an [`OperationResult`][openbadgefactory.models.OperationResult], like
+`update()` below.
+
+## Change a badge
+
+[`update()`][openbadgefactory.resources.Badges.update] **replaces the whole
+badge**: the API has no partial update, so a field left out of the request is
+reset (an omitted `draft`, for instance, turns a published badge back into a
+draft). To change only some fields, read the badge and build the request with
+[`to_request()`][openbadgefactory.models.Badge.to_request], which copies every
+field and applies your changes:
+
+```python
+badge = obf.badges.get("BADGE_ID")
+
+obf.badges.update(badge.id, badge.to_request(draft=False))  # publish a draft
+```
+
+The changes are validated before anything is sent, and are type-checked by
+your editor ([`BadgeChanges`][openbadgefactory.models.BadgeChanges] lists them).
+`to_request()` refuses, with a `ValueError`, when the update could lose
+something: if the API did not send a field the request must keep, or if the
+image is an SVG, which the API does not accept in updates. Pass that field in
+the changes to go on, e.g. `to_request(image="data:image/png;base64,...")`.
+
+Only badges you own can be changed: shared badges can be issued but not
+updated. If someone edits the badge on the website between your `get()` and
+your `update()`, their change is overwritten, so read the badge right before
+updating it.
+
+## Categories and tags
+
+Badges have two kinds of labels:
+
+- **categories** (`badge.category`) belong to the badge, the same in every
+  language;
+- **tags** (`tag`) belong to the content of each language:
+  `badge.content_for("en").tag`.
+
+The API has no endpoint to list categories, and cannot filter badges by
+category, so filter them in Python:
+
+```python
+python_badges = [b for b in obf.badges.iter() if "python" in (b.category or [])]
+
+categories = sorted({c for b in obf.badges.iter() for c in (b.category or [])})
+```
+
+Both read every badge: on a large organisation, read them once and reuse the
+list. To add a category to a badge:
+
+```python
+badge = obf.badges.get("BADGE_ID")
+obf.badges.update(
+    badge.id,
+    badge.to_request(category=[*(badge.category or []), "python"]),
+)
+```

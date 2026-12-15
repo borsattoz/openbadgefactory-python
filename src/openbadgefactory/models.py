@@ -15,12 +15,15 @@ Naming conventions:
 from __future__ import annotations
 
 from datetime import datetime, timezone
-from typing import TYPE_CHECKING, Generic, TypeVar
+from typing import TYPE_CHECKING, Any, Generic, TypedDict, TypeVar
 
-from pydantic import AliasChoices, Field
+from pydantic import AliasChoices, BaseModel, Field
 
 from . import _generated as g
 from ._base_model import OBFModel
+
+if TYPE_CHECKING:
+    from typing_extensions import Unpack
 
 __all__ = [
     "Alignment",
@@ -34,6 +37,7 @@ __all__ = [
     "ApproveApplicationRequest",
     "AssertionEvidence",
     "Badge",
+    "BadgeChanges",
     "BadgeContent",
     "BadgeCreator",
     "BadgeImage",
@@ -163,12 +167,125 @@ class BadgeSummary(_Timestamps, g.BadgeListElement):
     id: g.Id = Field(...)  # pyright: ignore[reportIncompatibleVariableOverride]
 
 
+class BadgeChanges(TypedDict, total=False):
+    """Fields that [`Badge.to_request`][openbadgefactory.models.Badge.to_request] can change.
+
+    The same fields as [`BadgeRequest`][openbadgefactory.models.BadgeRequest].
+    """
+
+    category: list[str] | None
+    client_alias_id: list[str] | None
+    content: list[BadgeContent]
+    draft: bool | None
+    email_message: EmailMessage | None
+    expires: int | None
+    image: str
+    intent: str | None
+    primary_language: str
+
+
+# Fields of a badge that a create or update request can set.
+_REQUEST_FIELDS = frozenset(g.BadgeInput.model_fields)
+# Fields an update must always send: required ones, and those whose request
+# default would change the badge (an omitted ``draft`` makes it a draft again).
+_FIELDS_TO_KEEP = frozenset({"content", "draft", "expires", "image", "primary_language"})
+_PNG_DATA_URL = "data:image/png;base64,"
+
+
+def _known_fields(value: Any) -> Any:
+    """Return ``value`` as plain data, without fields unknown to the spec.
+
+    Models keep fields the API sends beyond the spec (``model_extra``); they
+    must not be sent back in a request, which the spec does not allow them in.
+    """
+    if isinstance(value, BaseModel):
+        fields = type(value).model_fields
+
+        return {
+            name: _known_fields(getattr(value, name))
+            for name in value.model_fields_set
+            if name in fields
+        }
+
+    if isinstance(value, list):
+        return [_known_fields(item) for item in value]
+
+    return value
+
+
 class Badge(_Timestamps, _LocalizedContent, g.Badge):
     """A full badge, with its content in every language."""
 
     # The spec marks no response field as required, so the generated id is
     # optional; the API always sends it. Safe to narrow: models are frozen.
     id: g.Id = Field(...)  # pyright: ignore[reportIncompatibleVariableOverride]
+
+    def to_request(self, **changes: Unpack[BadgeChanges]) -> BadgeRequest:
+        """Build the request that rewrites this badge, with some changes.
+
+        [`badges.update()`][openbadgefactory.resources.Badges.update] replaces
+        the whole badge: a field left out of the request is reset. This copies
+        every field of the badge into a
+        [`BadgeRequest`][openbadgefactory.models.BadgeRequest], so that only
+        what you pass in ``changes`` is different:
+
+        ```python
+        badge = client.badges.get("BADGE_ID")
+        request = badge.to_request(category=[*(badge.category or []), "python"])
+        client.badges.update(badge.id, request)
+        ```
+
+        Fields sent by the API beyond the spec are not copied.
+
+        Args:
+            **changes: New values for fields of the request; they are
+                validated like the request itself.
+
+        Returns:
+            The request for [`badges.update()`][openbadgefactory.resources.Badges.update];
+                or for [`badges.create()`][openbadgefactory.resources.Badges.create],
+                to make a copy of the badge.
+
+        Raises:
+            TypeError: A change names a field that a request cannot set.
+            ValueError: The API did not send a field the request must keep,
+                such as ``draft``, or the image is not a PNG; pass it in
+                ``changes``.
+            pydantic.ValidationError: A change has an invalid value.
+
+        """
+        unknown = changes.keys() - _REQUEST_FIELDS
+
+        if unknown:
+            raise TypeError(f"to_request() got unexpected field(s): {', '.join(sorted(unknown))}")
+
+        data: dict[str, Any] = {
+            name: _known_fields(getattr(self, name))
+            for name in self.model_fields_set & _REQUEST_FIELDS
+        }
+        data.update(changes)
+
+        missing = _FIELDS_TO_KEEP - data.keys()
+
+        if missing:
+            names = ", ".join(sorted(missing))
+
+            raise ValueError(
+                f"the badge was received without {names}: pass them to to_request(), "
+                "or the update would reset them"
+            )
+
+        image = data["image"]
+
+        if not (isinstance(image, str) and image.startswith(_PNG_DATA_URL)):
+            kind = image.split(";", 1)[0] if isinstance(image, str) else type(image).__name__
+
+            raise ValueError(
+                f"badges can only be updated with a PNG image, this one is {kind!r}: "
+                "pass image='data:image/png;base64,...' to to_request()"
+            )
+
+        return BadgeRequest.model_validate(data)
 
 
 class BadgeImage(_Timestamps, g.ResultItem1):
