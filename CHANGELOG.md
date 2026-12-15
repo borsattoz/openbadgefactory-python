@@ -8,6 +8,8 @@ Until 1.0, minor releases may contain breaking changes: they are listed under **
 
 ## [Unreleased]
 
+## [0.1.0a3] - 2026-12-15
+
 ### Added
 
 - `Badge.to_request()` builds the request to update a badge read from the API,
@@ -47,6 +49,7 @@ Until 1.0, minor releases may contain breaking changes: they are listed under **
 - Exception hierarchy rooted in `OBFError`.
 - Runnable examples in `examples/`.
 
-[Unreleased]: https://github.com/borsattoz/openbadgefactory-python/compare/v0.1.0a2...HEAD
+[Unreleased]: https://github.com/borsattoz/openbadgefactory-python/compare/v0.1.0a3...HEAD
+[0.1.0a3]: https://github.com/borsattoz/openbadgefactory-python/compare/v0.1.0a2...v0.1.0a3
 [0.1.0a2]: https://github.com/borsattoz/openbadgefactory-python/compare/v0.1.0a1...v0.1.0a2
 [0.1.0a1]: https://github.com/borsattoz/openbadgefactory-python/releases/tag/v0.1.0a1
