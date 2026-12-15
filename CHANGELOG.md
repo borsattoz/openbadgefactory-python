@@ -8,10 +8,22 @@ Until 1.0, minor releases may contain breaking changes: they are listed under **
 
 ## [Unreleased]
 
+## [0.1.0a2] - 2026-12-15
+
 ### Added
 
 - Documentation site at <https://borsattoz.github.io/openbadgefactory-python/>,
   with a user guide, the examples and the API reference.
+
+### Changed
+
+- Docstrings rewritten for the API reference, with links between classes.
+- `Client.badges`, `Client.events` and their async counterparts are declared on
+  the class, so type checkers and editors see them.
+
+### Fixed
+
+- README: installing does not need `--pre` while only pre-releases exist.
 
 ## [0.1.0a1] - 2026-12-04
 
@@ -28,5 +40,6 @@ Until 1.0, minor releases may contain breaking changes: they are listed under **
 - Exception hierarchy rooted in `OBFError`.
 - Runnable examples in `examples/`.
 
-[Unreleased]: https://github.com/borsattoz/openbadgefactory-python/compare/v0.1.0a1...HEAD
+[Unreleased]: https://github.com/borsattoz/openbadgefactory-python/compare/v0.1.0a2...HEAD
+[0.1.0a2]: https://github.com/borsattoz/openbadgefactory-python/compare/v0.1.0a1...v0.1.0a2
 [0.1.0a1]: https://github.com/borsattoz/openbadgefactory-python/releases/tag/v0.1.0a1
